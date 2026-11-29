@@ -45,7 +45,18 @@ router.get(
   verifyToken,
   nutritionController.getTodayNutrition
 );
+// ==========================================
+//              LOG WATER INTAKE
+// ==========================================
 
+// POST /nutrition/water
+// Record water consumed by the authenticated user.
+
+router.post(
+  "/water",
+  verifyToken,
+  nutritionController.logWater
+);
 
 // ==========================================
 // GET NUTRITION FOR A SPECIFIC FOOD ITEM
