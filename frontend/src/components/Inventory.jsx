@@ -24,7 +24,8 @@
 // useCallback preserves a function between renders.
 // useMemo avoids recalculating values unnecessarily.
 import { useCallback, useEffect, useMemo, useState } from "react";
-
+import { useTranslation } from "react-i18next";
+import { translateFoodName } from "../utils/foodTranslations";
 // Import icons used throughout the inventory page.
 import {
   PackagePlus,
@@ -78,6 +79,7 @@ const EMPTY_FORM = {
   protein: "",
   carbs: "",
   fat: "",
+  fiber: "",
 
   // Inventory is marked LOW when its quantity
   // reaches or falls below this threshold.
@@ -93,6 +95,7 @@ const NUTRITION_FIELDS = [
   { name: "protein", label: "Protein", unit: "g" },
   { name: "carbs", label: "Carbohydrates", unit: "g" },
   { name: "fat", label: "Fat", unit: "g" },
+  { name: "fiber", label: "Fiber", unit: "g" },
 ];
 
 // ==========================================
@@ -323,6 +326,7 @@ function QuantityControl({ item, disabled, onChange }) {
 }
 
 export default function Inventory({ user }) {
+  const { t, i18n } = useTranslation();
 
   // Stores inventory records retrieved from the backend.
   const [items, setItems] = useState([]);
@@ -606,6 +610,10 @@ export default function Inventory({ user }) {
           form.fat.trim() === ""
             ? 0
             : Number(form.fat),
+        fiber:
+          form.fiber.trim() === ""
+            ? 0
+            : Number(form.fiber),
 
         lowStockThreshold:
           form.lowStockThreshold.trim() === ""
@@ -744,11 +752,22 @@ export default function Inventory({ user }) {
 
       // Search by item name without considering uppercase
       // or lowercase letters.
-      .filter((item) =>
-        String(item.name || "")
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase())
-      )
+      .filter((item) => {
+  const query = searchTerm.trim().toLowerCase();
+
+  const originalName = String(item.name || "")
+    .toLowerCase();
+
+  const translatedName = translateFoodName(
+    item.name,
+    i18n.language
+  ).toLowerCase();
+
+  return (
+    originalName.includes(query) ||
+    translatedName.includes(query)
+  );
+})
 
       // Show all item types or only the selected type.
       .filter((item) =>
@@ -816,6 +835,7 @@ export default function Inventory({ user }) {
     filterType,
     filterStatus,
     sortOrder,
+    i18n.language,
   ]);
 
   // ==========================================
@@ -881,12 +901,9 @@ export default function Inventory({ user }) {
       {/* Displays the page title and refresh button. */}
       <header className="sb-nutrition-header">
         <div>
-          <h1>Food Inventory</h1>
+          <h1>{t("inventoryPage.title")}</h1>
 
-          <p>
-            Manage mission food supplies, monitor
-            expiration dates, and track nutrition.
-          </p>
+          <p>{t("inventoryPage.description")}</p>
         </div>
 
       </header>
@@ -917,9 +934,12 @@ export default function Inventory({ user }) {
             <Package />
           </span>
           <div>
-            <small>TOTAL PACKAGES</small>
+            <small>{t("inventoryPage.totalPackages")}</small>
             <strong>
-              {totalPackages} <em>in {items.length} records</em>
+              {totalPackages}
+              <em>
+                {t("inventoryPage.records", { count: items.length })}
+              </em>
             </strong>
           </div>
         </div>
@@ -930,7 +950,7 @@ export default function Inventory({ user }) {
             <Scale />
           </span>
           <div>
-            <small>TOTAL WEIGHT</small>
+            <small>{t("inventoryPage.totalWeight")}</small>
             <strong>
               {totalWeightKg.toFixed(2)} <em>kg</em>
             </strong>
@@ -943,9 +963,9 @@ export default function Inventory({ user }) {
             <AlertTriangle />
           </span>
           <div>
-            <small>EXPIRING SOON</small>
+            <small>{t("inventoryPage.expiringSoon")}</small>
             <strong>
-              {expiringSoonCount} <em>within 30 days</em>
+              {expiringSoonCount} <em>{t("inventoryPage.within30Days")}</em>
             </strong>
           </div>
         </div>
@@ -956,9 +976,12 @@ export default function Inventory({ user }) {
             <CalendarDays />
           </span>
           <div>
-            <small>EXPIRED</small>
+            <small>{t("inventoryPage.expired")}</small>
             <strong>
-              {expiredCount} <em>{lowStockCount} low stock</em>
+              {expiredCount} 
+              <em>
+                {t("inventoryPage.lowStock", { count: lowStockCount })}
+              </em>
             </strong>
           </div>
         </div>
@@ -973,8 +996,8 @@ export default function Inventory({ user }) {
 
         <div className="sb-inventory-section-heading">
           <div>
-            <h2>Add New Inventory Item</h2>
-            <p>Enter the food or supply information below.</p>
+            <h2>{t("inventoryPage.addNewItem")}</h2>
+            <p>{t("inventoryPage.addDescription")}</p>
           </div>
           <PackagePlus color="#b7a0ff" size={24} aria-hidden="true" />
         </div>
@@ -984,27 +1007,29 @@ export default function Inventory({ user }) {
 
           {/* BASIC FOOD INFORMATION */}
 
-          <h3 className="sb-inventory-subheading">Food Information</h3>
+          <h3 className="sb-inventory-subheading">
+            {t("inventoryPage.foodInformation")}
+          </h3>
 
           <div className="sb-inventory-form sb-inventory-form-three">
 
             {/* Food or supply name. */}
             <label className="sb-inventory-field">
-              <span>Item Name *</span>
+              <span>{t("inventoryPage.itemName")} *</span>
               <input
-                name="name"
+                placeholder={t("inventoryPage.itemNamePlaceholder")}
                 type="text"
                 maxLength={120}
                 required
                 value={form.name}
                 onChange={handleChange}
-                placeholder="Freeze-Dried Strawberries"
+                placeholder={t("inventoryPage.searchPlaceholder")}
               />
             </label>
 
             {/* Number of packages or units available. */}
             <label className="sb-inventory-field">
-              <span>Quantity *</span>
+              <span> {t("inventoryPage.quantity")} * </span>
               <input
                 name="quantity"
                 type="number"
@@ -1019,7 +1044,7 @@ export default function Inventory({ user }) {
 
             {/* Select the category for the item. */}
             <label className="sb-inventory-field">
-              <span>Item Type *</span>
+              <span>{t("inventoryPage.itemType")} * </span>
               <select
                 name="type"
                 value={form.type}
@@ -1027,7 +1052,7 @@ export default function Inventory({ user }) {
               >
                 {ITEM_TYPES.map((type) => (
                   <option key={type} value={type}>
-                    {type}
+                    {t(`inventoryPage.types.${type}`)}
                   </option>
                 ))}
               </select>
@@ -1036,7 +1061,7 @@ export default function Inventory({ user }) {
             {/* Enter the weight for one package or item.
                 The dropdown determines the weight unit. */}
             <div className="sb-inventory-field">
-              <span>Weight per Item</span>
+              <span>{t("inventoryPage.weightPerItem")}</span>
               <div className="sb-inventory-pair">
                 <input
                   name="weight"
@@ -1054,17 +1079,17 @@ export default function Inventory({ user }) {
                   onChange={handleChange}
                   aria-label="Weight unit"
                 >
-                  <option value="g">Grams</option>
-                  <option value="kg">Kilograms</option>
-                  <option value="lb">Pounds</option>
-                  <option value="oz">Ounces</option>
+                  <option value="g">{t("inventoryPage.grams")}</option>
+                  <option value="kg">{t("inventoryPage.kilograms")}</option>
+                  <option value="lb">{t("inventoryPage.pounds")}</option>
+                  <option value="oz">{t("inventoryPage.ounces")}</option>
                 </select>
               </div>
             </div>
 
             {/* Enter the expected shelf life in days. */}
             <label className="sb-inventory-field">
-              <span>Shelf Life (Days)</span>
+              <span>{t("inventoryPage.shelfLife")} ({t("inventoryPage.days")})</span>
               <input
                 name="shelfLife"
                 type="number"
@@ -1078,7 +1103,7 @@ export default function Inventory({ user }) {
 
             {/* Enter the item's expiration date. */}
             <label className="sb-inventory-field">
-              <span>Expiration Date</span>
+              <span>{t("inventoryPage.expirationDate")}</span>
               <input
                 name="expirationDate"
                 type="date"
@@ -1090,7 +1115,7 @@ export default function Inventory({ user }) {
             {/* Set the quantity at which the backend
                 should identify the item as low stock. */}
             <label className="sb-inventory-field">
-              <span>Low-Stock Alert Threshold</span>
+              <span>{t("inventoryPage.lowStockThreshold")}</span>
               <input
                 name="lowStockThreshold"
                 type="number"
@@ -1100,7 +1125,7 @@ export default function Inventory({ user }) {
                 onChange={handleChange}
               />
               <small className="sb-inventory-hint">
-                Inventory is marked LOW when quantity is at or below this number.
+                {t("inventoryPage.lowStockHelp")}
               </small>
             </label>
 
@@ -1112,11 +1137,12 @@ export default function Inventory({ user }) {
               These values are sent to the backend with
               the inventory item. */}
           <div className="sb-inventory-divider">
-            <h3 className="sb-inventory-subheading">Nutrition Information</h3>
+            <h3 className="sb-inventory-subheading">
+              {t("inventoryPage.nutritionInformation")}
+            </h3>
 
             <p className="sb-inventory-subtitle sb-inventory-subtitle-tight">
-              Enter nutrition values per serving from the
-              product label. These fields are optional.
+              {t("inventoryPage.nutritionHelp")}
             </p>
 
             <div className="sb-inventory-form sb-inventory-form-four">
@@ -1125,7 +1151,9 @@ export default function Inventory({ user }) {
                   the NUTRITION_FIELDS configuration. */}
               {NUTRITION_FIELDS.map((field) => (
                 <label key={field.name} className="sb-inventory-field">
-                  <span>{field.label} ({field.unit})</span>
+                  <span>
+                    {t(`inventoryPage.${field.name}`)} ({field.unit})
+                  </span>
                   <input
                     name={field.name}
                     type="number"
@@ -1133,7 +1161,7 @@ export default function Inventory({ user }) {
                     step="any"
                     value={form[field.name]}
                     onChange={handleChange}
-                    placeholder="Enter value"
+                    placeholder={t("inventoryPage.enterValue")}
                   />
                 </label>
               ))}
@@ -1152,7 +1180,9 @@ export default function Inventory({ user }) {
               className="sb-inventory-submit sb-button-with-icon"
             >
               <PackagePlus size={16} />
-              {saving ? "Saving Inventory Item..." : "Add to Inventory"}
+              {saving
+                ? t("inventoryPage.saving")
+                : t("inventoryPage.addToInventory")}
             </button>
           </div>
 
@@ -1168,8 +1198,8 @@ export default function Inventory({ user }) {
 
         <div className="sb-inventory-section-heading">
           <div>
-            <h2>Inventory Overview</h2>
-            <p>Search and organize your saved mission supplies.</p>
+            <h2>{t("inventoryPage.overview")}</h2>
+            <p>{t("inventoryPage.overviewDescription")}</p>
           </div>
         </div>
 
@@ -1179,7 +1209,7 @@ export default function Inventory({ user }) {
 
           {/* Search inventory records by item name. */}
           <label className="sb-inventory-field">
-            <span>Search</span>
+            <span>{t("inventoryPage.search")}</span>
             <div className="sb-inventory-search">
               <Search size={16} aria-hidden="true" />
               <input
@@ -1188,24 +1218,27 @@ export default function Inventory({ user }) {
                 onChange={(event) =>
                   setSearchTerm(event.target.value)
                 }
-                placeholder="Search inventory..."
+                placeholder={t("inventoryPage.searchPlaceholder")}
               />
             </div>
           </label>
 
           {/* Filter by food or supply category. */}
           <label className="sb-inventory-field">
-            <span>Type</span>
+            <span>{t("inventoryPage.type")}</span>
             <select
               value={filterType}
               onChange={(event) =>
                 setFilterType(event.target.value)
               }
             >
-              <option value="All">All Item Types</option>
+              <option value="All">
+                {t("inventoryPage.allTypes")}
+              </option>
+
               {ITEM_TYPES.map((type) => (
                 <option key={type} value={type}>
-                  {type}
+                  {t(`inventoryPage.types.${type}`)}
                 </option>
               ))}
             </select>
@@ -1213,36 +1246,43 @@ export default function Inventory({ user }) {
 
           {/* Filter by the same labels shown in the
               Status column's badges. */}
-          <label className="sb-inventory-field">
-            <span>Status</span>
-            <select
-              value={filterStatus}
-              onChange={(event) =>
-                setFilterStatus(event.target.value)
-              }
-            >
-              <option value="All">All Statuses</option>
-              <option value="In Stock">In Stock</option>
-              <option value="Low Stock">Low Stock</option>
-              <option value="Fresh">Fresh</option>
-              <option value="Expiring Soon">Expiring Soon</option>
-              <option value="Expired">Expired</option>
-              <option value="No expiration date">No Expiration Date</option>
-            </select>
-          </label>
+          <option value="All">
+            {t("inventoryPage.allStatuses")}
+          </option>
+
+          {[
+            "In Stock",
+            "Low Stock",
+            "Fresh",
+            "Expiring Soon",
+            "Expired",
+            "No expiration date"
+          ].map((status) => (
+            <option key={status} value={status}>
+              {t(`inventoryPage.statuses.${status}`)}
+            </option>
+          ))}
 
           {/* Sort records by expiration date or item name. */}
           <label className="sb-inventory-field">
-            <span>Sort</span>
+            <span>{t("inventoryPage.sort")}</span>
             <select
               value={sortOrder}
               onChange={(event) =>
                 setSortOrder(event.target.value)
               }
             >
-              <option value="soonest">Expiration: Soonest First</option>
-              <option value="latest">Expiration: Latest First</option>
-              <option value="name">Name: A–Z</option>
+              <option value="soonest">
+                {t("inventoryPage.sortSoonest")}
+              </option>
+
+              <option value="latest">
+                {t("inventoryPage.sortLatest")}
+              </option>
+
+              <option value="name">
+                {t("inventoryPage.sortName")}
+              </option>
             </select>
           </label>
 
@@ -1277,13 +1317,13 @@ export default function Inventory({ user }) {
             <table className="sb-inventory-table">
               <thead>
                 <tr>
-                  <th>Item</th>
-                  <th>Quantity</th>
-                  <th>Weight</th>
-                  <th>Shelf Life</th>
-                  <th>Expires</th>
-                  <th>Per Serving</th>
-                  <th>Status</th>
+                  <th>{t("inventoryPage.item")}</th>
+                  <th>{t("inventoryPage.quantity")}</th>
+                  <th>{t("inventoryPage.weight")}</th>
+                  <th>{t("inventoryPage.shelfLife")}</th>
+                  <th>{t("inventoryPage.expires")}</th>
+                  <th>{t("inventoryPage.perServing")}</th>
+                  <th>{t("inventoryPage.status")}</th>
                   <th aria-label="Remove" />
                 </tr>
               </thead>
@@ -1303,9 +1343,14 @@ export default function Inventory({ user }) {
 
                       {/* Item name and category. */}
                       <td className="sb-inventory-item-name">
-                        {item.name || "Unnamed Item"}
+                        {translateFoodName(
+                          item.name || "Unnamed Item",
+                          i18n.language
+                        )}
                         <small className="sb-inventory-item-type">
-                          {item.type || "Other"}
+                          {t(`inventoryPage.types.${item.type || "Other"}`, {
+                            defaultValue: item.type || "Other"
+                          })}
                         </small>
                       </td>
 
@@ -1323,10 +1368,11 @@ export default function Inventory({ user }) {
                       <td>{item.weight || "—"}</td>
 
                       <td>
-                        {item.shelfLife === null ||
-                        item.shelfLife === undefined
-                          ? "—"
-                          : `${item.shelfLife} days`}
+                        {item.shelfLife != null
+                          ? `${item.shelfLife} ${t("inventoryPage.days", {
+                              count: Number(item.shelfLife)
+                            })}`
+                          : "—"}
                       </td>
 
                       <td>{formatDate(item.expirationDate)}</td>
@@ -1335,7 +1381,7 @@ export default function Inventory({ user }) {
                       <td>
                         {item.calories ?? 0} kcal
                         <small className="sb-inventory-item-type">
-                          P {item.protein ?? 0}g · C {item.carbs ?? 0}g · F {item.fat ?? 0}g
+                          P {item.protein ?? 0}g · C {item.carbs ?? 0}g · F {item.fat ?? 0}g · {t("inventoryPage.fiber")} {item.fiber ?? "—"}g
                         </small>
                       </td>
 
@@ -1344,10 +1390,10 @@ export default function Inventory({ user }) {
                       <td>
                         <div className="sb-inventory-badges">
                           <span className={`sb-inventory-status ${stockStatus.className}`}>
-                            {stockStatus.label}
+                            {t(`inventoryPage.statuses.${stockStatus.label}`)}
                           </span>
                           <span className={`sb-inventory-status ${expirationStatus.className}`}>
-                            {expirationStatus.label}
+                            {t(`inventoryPage.statuses.${expirationStatus.label}`)}
                           </span>
                         </div>
                       </td>
@@ -1381,7 +1427,10 @@ export default function Inventory({ user }) {
         {/* Show how many records are currently visible
             compared with the total number of saved records. */}
         <p className="sb-inventory-hint sb-inventory-footer-note">
-          Showing {filteredItems.length} of {items.length} inventory records.
+          {t("inventoryPage.showingRecords", {
+            shown: filteredItems.length,
+            total: items.length
+          })}
         </p>
 
       </section>

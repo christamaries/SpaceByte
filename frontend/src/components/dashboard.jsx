@@ -34,6 +34,8 @@
 // useMemo: Avoids recalculating values unless their dependencies change.
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { useTranslation } from "react-i18next";
+
 // Import the existing API helper used to communicate with the backend.
 import { apiRequest } from "../api";
 
@@ -49,12 +51,12 @@ import { useRefreshOnReturn } from "../useRefreshOnReturn";
 // ===========================================================
 
 // Determines which greeting should appear based on the current time.
-function greeting() {
+function greeting(t) {
   const hour = new Date().getHours();
 
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+  if (hour < 12) return t("dashboard.goodMorning");
+  if (hour < 18) return t("dashboard.goodAfternoon");
+  return t("dashboard.goodEvening");
 }
 
 
@@ -190,6 +192,8 @@ function ProgressBar({ label, value, target, color }) {
 // activeScreen: Currently selected application screen.
 // onNavigate: Function used to navigate to another screen.
 export default function Dashboard({ user, activeScreen = "overview", onNavigate }) {
+
+  const { t, i18n } = useTranslation();
 
   // Stores the dashboard information returned by the backend.
   const [data, setData] = useState(null);
@@ -472,31 +476,31 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
   // - target: Daily nutrition goal.
   // - color: Progress bar color.
   const nutrients = [
-    {
-      label: "Protein",
-      value: nutrition.protein,
-      target: TARGETS.protein,
-      color: "#7868ff",
-    },
-    {
-      label: "Carbs",
-      value: nutrition.carbs,
-      target: TARGETS.carbs,
-      color: "#ffd166",
-    },
-    {
-      label: "Vitamin D",
-      value: nutrition.vitaminD,
-      target: TARGETS.vitaminD,
-      color: "#f66ca8",
-    },
-    {
-      label: "Water",
-      value: nutrition.water,
-      target: TARGETS.water,
-      color: "#83cfff",
-    },
-  ];
+  {
+    label: t("dashboard.protein"),
+    value: nutrition.protein,
+    target: TARGETS.protein,
+    color: "#7868ff",
+  },
+  {
+    label: t("dashboard.carbs"),
+    value: nutrition.carbs,
+    target: TARGETS.carbs,
+    color: "#ffd166",
+  },
+  {
+    label: t("dashboard.vitaminD"),
+    value: nutrition.vitaminD,
+    target: TARGETS.vitaminD,
+    color: "#f66ca8",
+  },
+  {
+    label: t("dashboard.water"),
+    value: nutrition.water,
+    target: TARGETS.water,
+    color: "#83cfff",
+  },
+];
 
 
   // =========================================================
@@ -578,12 +582,15 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
       <header className="sb-header">
         <div>
           {/* Personalized greeting using the user's first name. */}
-          <h1>{greeting()}, {firstName}</h1>
+          <h1>{greeting(t)}, {firstName}</h1>
 
           {/* Mission details from the backend or shared configuration. */}
           <p className="sb-muted">
-            Mission day {mission.day ?? CREW.missionDay} · Crew of{" "}
-            {mission.crewSize ?? CREW.size} · {mission.location ?? "ISS"}
+            {t("dashboard.missionDay")} {mission.day ?? CREW.missionDay}
+            {" · "}
+            {t("dashboard.crewOf")} {mission.crewSize ?? CREW.size}
+            {" · "}
+            {mission.location ?? "ISS"}
           </p>
         </div>
 
@@ -594,8 +601,8 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
             <span aria-hidden="true">⌕</span>
             <input
               type="search"
-              placeholder="Search food, meals, crew"
-              aria-label="Search inventory"
+              placeholder={t("dashboard.searchPlaceholder")}
+              aria-label={t("dashboard.searchInventory")}
               value={search}
               onChange={(event) => {
                 // Update the search text as the user types.
@@ -707,9 +714,9 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
           </span>
 
           <div>
-            <small>FOOD ON BOARD</small>
+            <small>{t("dashboard.foodOnBoard")}</small>
             <strong>
-              {foodDays} <em>days</em>
+              {foodDays} 	<em>{t("dashboard.days", { count: foodDays })}</em>
             </strong>
           </div>
         </div>
@@ -746,7 +753,7 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
           </span>
 
           <div>
-            <small>KCAL TODAY</small>
+            <small>{t("dashboard.kcalToday")}</small>
             <strong>
               {Math.round(calories).toLocaleString()}
               <em>/ {Math.round(calorieTarget).toLocaleString()}</em>
@@ -798,10 +805,10 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
           </span>
 
           <div>
-            <small>WATER TODAY</small>
+            <small>{t("dashboard.waterToday")}</small>
             <strong>
               {Math.round(waterPercent)}
-              <em>% of target</em>
+              <em>% {t("dashboard.ofTarget")}</em>
             </strong>
 
             {/* Water progress bar. */}
@@ -860,9 +867,9 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
           </span>
 
           <div>
-            <small>EXPIRING ≤ 7 DAYS</small>
+            <small>{t("dashboard.expiring")}</small>
             <strong>
-              {expiringCount} <em>items</em>
+              {expiringCount} <em>{t("dashboard.items", { count: expiringCount })}</em>
             </strong>
 
             {/* Clicking this button opens the inventory screen. */}
@@ -875,7 +882,7 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
                 onNavigate?.("inventory");
               }}
             >
-              View inventory alerts
+              {t("dashboard.viewInventoryAlerts")}
             </button>
           </div>
         </div>
@@ -900,7 +907,7 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
 
         <section className="sb-panel" id="sb-inventory">
           <div className="sb-panel-head">
-            <h2>Galley inventory</h2>
+            <h2>{t("dashboard.galleyInventory")}</h2>
 
             {/* Toggle between showing six items and all items. */}
             <button
@@ -911,7 +918,7 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
                 onNavigate?.("inventory");
               }}
             >
-              {showAll ? "Show less" : "View all"}
+              {showAll ? t("dashboard.showLess") : t("dashboard.viewAll")}
             </button>
           </div>
 
@@ -920,10 +927,10 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
             <table className="sb-inventory-table">
               <thead>
                 <tr>
-                  <th>Item</th>
-                  <th>Type</th>
-                  <th className="sb-align-right">Qty</th>
-                  <th>Status</th>
+                  <th>{t("dashboard.item")}</th>
+                  <th>{t("dashboard.type")}</th>
+                  <th className="sb-align-right">{t("dashboard.qty")}</th>
+                  <th>{t("dashboard.status")}</th>
                 </tr>
               </thead>
 
@@ -957,7 +964,11 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
                       </td>
 
                       {/* Display the food type (Natural Form, Beverage, etc.). */}
-                      <td>{item.type || "Other"}</td>
+                      <td>
+                        {t(`dashboard.types.${item.type || "Other"}`, {
+                          defaultValue: item.type || "Other"
+                        })}
+                      </td>
 
                       {/* Display the available quantity. */}
                       <td className="sb-align-right">
@@ -967,7 +978,9 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
                       {/* Display the calculated inventory status. */}
                       <td>
                         <span className={`sb-badge ${badge.className}`}>
-                          {badge.text}
+                          {t(`dashboard.statuses.${badge.text}`, {
+                            defaultValue: badge.text
+                          })}
                         </span>
                       </td>
                     </tr>
@@ -980,8 +993,8 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
                   <tr>
                     <td colSpan="4" className="sb-empty">
                       {search
-                        ? "No inventory items match your search."
-                        : "No food items found. Add inventory to get started."}
+                        ? t("dashboard.noSearchResults")
+                        : t("dashboard.noFoodItems")}
                     </td>
                   </tr>
                 )}
@@ -992,11 +1005,17 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
 
           {/* Inventory count and last successful update time. */}
           <div className="sb-inventory-footer">
-            {filteredInventory.length} item
-            {filteredInventory.length === 1 ? "" : "s"}
+            {filteredInventory.length}{" "}
+            {t("dashboard.items", {
+              count: filteredInventory.length
+            })}
 
             {lastUpdated && (
-              <span> · Updated {lastUpdated.toLocaleTimeString()}</span>
+              <span>
+                {" · "}
+                {t("dashboard.updated")}{" "}
+                {lastUpdated.toLocaleTimeString(i18n.resolvedLanguage)}
+              </span>
             )}
           </div>
         </section>
@@ -1010,18 +1029,18 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
         =================================================== */}
 
         <section className="sb-panel" id="sb-nutrition">
-          <div className="sb-panel-head">
-            <h2>Today's nutrition</h2>
+  <div className="sb-panel-head">
+    <h2>{t("dashboard.todaysNutrition")}</h2>
 
-            {/* Navigate to the nutrition screen for more information. */}
-            <button
-              type="button"
-              className="sb-link"
-              onClick={() => onNavigate?.("nutrition")}
-            >
-              Details
-            </button>
-          </div>
+    {/* Navigate to the nutrition screen for more information. */}
+    <button
+      type="button"
+      className="sb-link"
+      onClick={() => onNavigate?.("nutrition")}
+    >
+      {t("dashboard.details")}
+    </button>
+  </div>
 
           <div className="sb-nutrition">
 
@@ -1036,7 +1055,7 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
             >
               <div className="sb-donut-center">
                 <strong>{caloriePercent}%</strong>
-                <span>of target</span>
+                <span>{t("dashboard.ofTarget")}</span>
               </div>
             </div>
 
@@ -1055,7 +1074,7 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
 
           {/* Explains where the displayed nutrient data comes from. */}
           <p className="sb-muted sb-nutrition-footnote">
-            Nutrient progress is based on today's recorded intake.
+            {t("dashboard.nutritionFootnote")}
           </p>
         </section>
       </div>
@@ -1079,7 +1098,7 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
 
         <section className="sb-panel">
           <div className="sb-panel-head">
-            <h2>Inventory alerts</h2>
+            <h2>{t("dashboard.inventoryAlerts")}</h2>
 
             {/* Total number of inventory alerts. */}
             <span className="sb-alert-count">
@@ -1101,14 +1120,20 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
             <div className="sb-alert-row" key={`${item.id}-${item.alert}`}>
               <span className="sb-alert-dot" />
               <span>{item.name}</span>
-              <small>{item.alert}</small>
+              <small>
+                {t(`dashboard.statuses.${item.alert}`, {
+                  defaultValue: item.alert
+                })}
+              </small>
             </div>
           ))}
 
 
           {/* Display a message when no inventory alerts exist. */}
           {lowStockItems.length + expiringItems.length + expiredItems.length === 0 && (
-            <p className="sb-muted">No inventory alerts right now.</p>
+            <p className="sb-muted">
+              {t("dashboard.noAlerts")}
+            </p>
           )}
         </section>
 
@@ -1122,13 +1147,13 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
 
         <section className="sb-panel">
           <div className="sb-panel-head">
-            <h2>Daily mission summary</h2>
+            <h2>{t("dashboard.dailyMissionSummary")}</h2>
           </div>
 
           {/* Display the total calories recorded today. */}
           <p className="sb-summary-number">
             {Math.round(calories).toLocaleString()}
-            <span> kcal logged today</span>
+            <span> {t("dashboard.kcalLogged")}</span>
           </p>
 
           {/* Display progress toward the crew's calorie target. */}
@@ -1139,7 +1164,7 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
           {/* Calculate how many calories remain to reach the target. */}
           <p className="sb-muted">
             {Math.max(0, Math.round(calorieTarget - calories)).toLocaleString()}
-            {" "}kcal remaining to the crew target.
+            {" "}{t("dashboard.kcalRemaining")}
           </p>
 
           {/* Navigate to the meal planner screen. */}
@@ -1148,7 +1173,7 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
             className="sb-primary-button"
             onClick={() => onNavigate?.("meals")}
           >
-            Open meal planner
+            {t("dashboard.openMealPlanner")}
           </button>
         </section>
       </div>
@@ -1161,7 +1186,7 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
       ===================================================== */}
 
       <div className="sb-dashboard-footer">
-        <span>SpaceByte · Crew Galley</span>
+        <span>SpaceByte · {t("dashboard.crewGalley")}</span>
       </div>
     </div>
   );

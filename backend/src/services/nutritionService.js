@@ -9,7 +9,7 @@
  1. Calculate today's nutrition totals for one user.
  2. Read that user's consumption logs from Firestore.
  3. Match consumption logs to their inventory food records.
- 4. Calculate calories, protein, carbs, fat, vitamin D,
+ 4. Calculate calories, protein, carbs, fat, fiber, vitamin D,
     and water consumed today.
  5. Return consistent numeric totals for the dashboard.
 
@@ -22,6 +22,7 @@
  - protein
  - carbs
  - fat
+ - fiber
  - vitaminD
  - water
 
@@ -157,6 +158,7 @@ async function getTodayNutrition(userId) {
     protein: 0,
     carbs: 0,
     fat: 0,
+    fiber: 0,
     vitaminD: 0,
     water: 0,
   };
@@ -286,7 +288,41 @@ async function getTodayNutrition(userId) {
       }
     }
   }
+  // ----------------------------------------
+  // CALCULATE DAILY WATER INTAKE
+  // ----------------------------------------
 
+  const waterSnapshot = await db
+    .collection("waterLogs")
+    .where("userId", "==", userId)
+    .get();
+
+  for (const doc of waterSnapshot.docs) {
+
+    const log = doc.data();
+
+    const logDate = toDate(log.consumedAt);
+
+    // Only include water consumed today.
+    if (!logDate) {
+      continue;
+    }
+
+    if (logDate < startOfToday) {
+      continue;
+    }
+
+    if (logDate >= startOfTomorrow) {
+      continue;
+    }
+
+    const amount = Number(log.amount);
+
+    // Convert milliliters to liters.
+    if (Number.isFinite(amount) && amount > 0) {
+      totals.water += amount / 1000;
+    }
+  }
 
   // ----------------------------------------
   // FORMAT THE FINAL NUTRITION TOTALS
