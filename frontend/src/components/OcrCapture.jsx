@@ -130,7 +130,9 @@ const FOOD_CATEGORIES = [
 
   // Meat and poultry
   "chicken breast",
+  "grilled chicken",
   "chicken thighs",
+  "chicken wings",
   "fried chicken",
   "turkey",
   "ground beef",
@@ -153,6 +155,7 @@ const FOOD_CATEGORIES = [
   // Dairy and eggs
   "whole eggs",
   "boiled eggs",
+  "egg whites",
   "cheese",
   "milk",
   "yogurt",
