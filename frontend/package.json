@@ -13,7 +13,7 @@
     "@huggingface/transformers": "^4.3.2",
     "@tailwindcss/vite": "^4.3.3",
     "firebase": "^13.0.0",
-    "i18next": "^27.2.9",
+    "i18next": "^27.2.10",
     "lucide-react": "^1.61.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
