@@ -51,7 +51,7 @@ const {
 //
 // db allows this controller to retrieve individual food
 // items from the inventory collection.
-const { db } = require("../config/firebase");
+const { db, admin } = require("../config/firebase");
 
 // Personal targets calculated from the Crew Health profile.
 const { getHealthContext } = require("../services/healthService");
@@ -165,7 +165,9 @@ exports.getNutrition = async (req, res) => {
       calories: food.calories ?? 0,
       protein: food.protein ?? 0,
       carbs: food.carbs ?? 0,
-      fat: food.fat ?? 0
+      fat: food.fat ?? 0,
+      fiber: food.fiber ?? 0,
+      water: food.water ?? 0
     });
 
   } catch (error) {
@@ -333,6 +335,8 @@ exports.getTodayNutrition = async (req, res) => {
       protein: nutrition.protein,
       carbs: nutrition.carbs,
       fat: nutrition.fat,
+      fiber: nutrition.fiber ?? 0,
+      water: nutrition.water ?? 0,
       calorieTarget,
       caloriePercentage,
 
@@ -365,4 +369,43 @@ exports.getTodayNutrition = async (req, res) => {
 
   }
 
+};
+// ==========================================
+//              LOG WATER INTAKE
+// ==========================================
+
+// Record water consumed by an authenticated user.
+// The amount is received and stored in milliliters.
+
+exports.logWater = async (req, res) => {
+  try {
+    const userId = req.user.uid;
+    const amount = Number(req.body.amount);
+
+    // Validate the water amount.
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({
+        error: "Please enter a valid water amount."
+      });
+    }
+
+    // Save the water intake in Firestore.
+    await db.collection("waterLogs").add({
+      userId: userId,
+      amount: amount,
+      consumedAt: admin.firestore.FieldValue.serverTimestamp()
+    });
+
+    return res.status(201).json({
+      message: "Water intake recorded successfully.",
+      amount: amount
+    });
+
+  } catch (error) {
+    console.error("Error recording water intake:", error);
+
+    return res.status(500).json({
+      error: "Unable to record water intake."
+    });
+  }
 };
