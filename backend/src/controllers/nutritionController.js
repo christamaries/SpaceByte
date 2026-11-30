@@ -53,6 +53,9 @@ const {
 // items from the inventory collection.
 const { db, admin } = require("../config/firebase");
 
+// Personal targets calculated from the Crew Health profile.
+const { getHealthContext } = require("../services/healthService");
+
 
 // ==========================================
 //  GET NUTRITION FOR A SPECIFIC FOOD ITEM
@@ -263,7 +266,11 @@ exports.getTodayNutrition = async (req, res) => {
     //
     // This value is used by the dashboard to calculate
     // how close the user is to reaching the daily goal.
-    const calorieTarget = 2800;
+    // Personal targets from Crew Health (height, weight, sex,
+    // age, conditions). Falls back to 2,800 kcal when the
+    // profile is incomplete.
+    const { targets } = await getHealthContext(userId);
+    const calorieTarget = targets.calories;
 
 
     // ------------------------------------------
@@ -330,8 +337,11 @@ exports.getTodayNutrition = async (req, res) => {
       fat: nutrition.fat,
       fiber: nutrition.fiber ?? 0,
       water: nutrition.water ?? 0,
-      calorieTarget, 
-      caloriePercentage
+      calorieTarget,
+      caloriePercentage,
+
+      // Full personal targets for protein, carbs, and fat.
+      targets
     });
 
   } catch (error) {

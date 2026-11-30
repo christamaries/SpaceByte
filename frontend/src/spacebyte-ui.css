@@ -2905,3 +2905,1579 @@ body,
   font-size: 14px;
   margin-top: 12px;
 }
+
+
+/* =========================================================
+   SHARED CHIPS AND TOGGLES
+   Used by Crew Health, Multi-Agency, and OCR Capture.
+========================================================= */
+
+.sb-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid #3a3a62;
+  border-radius: 999px;
+  background: #15152f;
+  color: #c3c8e0;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sb-chip:hover {
+  border-color: #a88bff;
+  color: #f5f2ff;
+}
+
+.sb-chip-selected {
+  border-color: #5e4bb3;
+  background: #2a2152;
+  color: #e8e2ff;
+  cursor: default;
+}
+
+.sb-chip-selected button {
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #b7a0ff;
+  cursor: pointer;
+}
+
+.sb-chip-selected button:hover {
+  background: #47232f;
+  color: #ffb6c6;
+}
+
+.sb-agency-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #dfe0f5;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sb-agency-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: #9b7bff;
+}
+
+
+/* =========================================================
+   CREW HEALTH PAGE (CrewHealth.jsx)
+========================================================= */
+
+.sb-stat strong.sb-health-stat-text {
+  font-size: 22px;
+}
+
+.sb-health-add-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.sb-health-add-row .sb-inventory-field {
+  flex: 1;
+}
+
+.sb-health-add-row button {
+  min-height: 44px;
+}
+
+.sb-health-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.sb-health-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-health-empty {
+  margin: 18px 0 0;
+}
+
+.sb-health-notes {
+  margin: 20px 0 18px;
+}
+
+.sb-health-section-title {
+  margin: 34px 0 16px;
+  color: #f6f3ff;
+  font-size: 22px;
+}
+
+
+/* =========================================================
+   MULTI-AGENCY PAGE (MultiAgency.jsx)
+========================================================= */
+
+.sb-agency-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.sb-agency-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid #2d2b50;
+  border-radius: 14px;
+  background: rgba(17, 18, 43, 0.92);
+  color: #eef0ff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sb-agency-card:hover {
+  border-color: #45416e;
+  transform: translateY(-1px);
+}
+
+.sb-agency-card.active {
+  border-color: #9b7bff;
+  background: #1d1a42;
+  box-shadow: 0 0 0 3px rgba(155, 123, 255, 0.15);
+}
+
+.sb-agency-card strong {
+  font-size: 14px;
+}
+
+.sb-agency-card small {
+  color: #9fa8c8;
+  font-size: 11px;
+}
+
+.sb-agency-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--agency);
+  color: #0f1230;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.sb-agency-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  align-items: start;
+  gap: 20px;
+}
+
+.sb-agency-catalog .sb-inventory-filters {
+  margin-bottom: 10px;
+}
+
+.sb-agency-toggles {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sb-agency-note {
+  margin: 0 0 18px;
+}
+
+.sb-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.sb-catalog-item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #2d2b50;
+  border-radius: 14px;
+  background: #0c1028;
+}
+
+.sb-catalog-item.conflict {
+  border-color: #6b3f52;
+}
+
+.sb-catalog-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sb-catalog-top .sb-inventory-item-type {
+  margin: 0;
+}
+
+.sb-agency-badge {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--agency) 18%, transparent);
+  color: var(--agency);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.sb-catalog-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #f5f2ff;
+  font-size: 15px;
+}
+
+.sb-catalog-macros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+
+.sb-catalog-macros div {
+  padding: 7px 4px;
+  border-radius: 8px;
+  background: #15152f;
+  text-align: center;
+}
+
+.sb-catalog-macros dt {
+  color: #8790b0;
+  font-size: 10px;
+}
+
+.sb-catalog-macros dd {
+  margin: 2px 0 0;
+  color: #eef0ff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sb-catalog-item .sb-inventory-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sb-catalog-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #321b30;
+  color: #ffc4d2;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.sb-catalog-warning svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.sb-catalog-add {
+  justify-content: center;
+  margin-top: auto;
+}
+
+.sb-agency-request {
+  position: sticky;
+  top: 16px;
+}
+
+.sb-request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-request-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #2d2b50;
+}
+
+.sb-request-name {
+  min-width: 0;
+}
+
+.sb-request-name strong {
+  display: block;
+  overflow: hidden;
+  color: #f5f2ff;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-request-name small {
+  color: #9fa8c8;
+  font-size: 11px;
+}
+
+.sb-request-submit {
+  justify-content: center;
+  width: 100%;
+  margin-top: 14px;
+}
+
+@media (max-width: 1250px) {
+  .sb-agency-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sb-agency-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sb-agency-request {
+    position: static;
+  }
+}
+
+
+/* =========================================================
+   OCR CAPTURE PAGE (OcrCapture.jsx)
+========================================================= */
+
+.sb-ocr-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* ---------- USDA connection status (UsdaStatus.jsx) ---------- */
+
+.sb-usda-status {
+  display: flex;
+  max-width: 360px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px 9px 12px;
+  border: 1px solid #3a3a62;
+  border-radius: 12px;
+  background: #0c1028;
+}
+
+.sb-usda-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #8790b0;
+}
+
+.sb-usda-status.ok {
+  border-color: #276d60;
+}
+
+.sb-usda-status.ok .sb-usda-dot {
+  background: #20d0a7;
+  box-shadow: 0 0 10px #20d0a7;
+}
+
+.sb-usda-status.error {
+  border-color: #82455f;
+}
+
+.sb-usda-status.error .sb-usda-dot {
+  background: #fa69aa;
+}
+
+.sb-usda-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sb-usda-text strong {
+  color: #f5f2ff;
+  font-size: 12px;
+}
+
+.sb-usda-text small {
+  color: #9fa8c8;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.sb-usda-recheck {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  margin-left: auto;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #9fa8c8;
+  cursor: pointer;
+}
+
+.sb-usda-recheck:hover:not(:disabled) {
+  background: #1b1a3b;
+  color: #f5f2ff;
+}
+
+/* ---------- Automatic Entry (AutoEntry.jsx, Inventory page) ---------- */
+
+.sb-auto-entry {
+  padding: 18px;
+  border: 1px solid #3c3268;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at top right, rgba(139, 92, 246, 0.12), transparent 60%),
+    #0c1028;
+}
+
+.sb-auto-entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.sb-auto-entry-head .sb-inventory-subheading {
+  margin-bottom: 4px;
+}
+
+.sb-auto-entry-head p {
+  margin: 0;
+}
+
+.sb-auto-entry-tabs {
+  margin: 16px 0 14px;
+}
+
+.sb-auto-entry-tabs .sb-pill {
+  font: inherit;
+  font-size: 13px;
+}
+
+.sb-auto-entry-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.sb-auto-entry-row .sb-inventory-field {
+  flex: 1 1 260px;
+}
+
+.sb-auto-entry-row button {
+  min-height: 44px;
+}
+
+.sb-auto-entry-row input[inputmode="numeric"] {
+  letter-spacing: 1.5px;
+}
+
+.sb-auto-entry-matches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-auto-entry-matches li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #2d2b50;
+  border-radius: 10px;
+  background: #15152f;
+}
+
+.sb-auto-entry-matches strong {
+  display: block;
+  color: #f5f2ff;
+  font-size: 13px;
+}
+
+.sb-auto-entry-matches small {
+  color: #9fa8c8;
+  font-size: 11px;
+}
+
+.sb-auto-entry-msg {
+  margin: 14px 0 0;
+}
+
+.sb-autofill-badge {
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+@media (max-width: 760px) {
+  .sb-auto-entry-head {
+    flex-direction: column;
+  }
+}
+
+.sb-ocr-result-head .sb-inventory-badges {
+  justify-content: flex-end;
+}
+
+.sb-inventory-field small.sb-inventory-hint {
+  color: #20d0a7;
+}
+
+.sb-ocr-mode {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #3a3a62;
+  border-radius: 14px;
+  background: #0c1028;
+  color: #eef0ff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.sb-ocr-mode:hover:not(:disabled) {
+  border-color: #6c5bc2;
+}
+
+.sb-ocr-mode.active {
+  border-color: #9b7bff;
+  background: #1d1a42;
+  box-shadow: 0 0 0 3px rgba(155, 123, 255, 0.15);
+}
+
+.sb-ocr-mode:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.sb-ocr-mode strong {
+  display: block;
+  font-size: 14px;
+}
+
+.sb-ocr-mode small {
+  display: block;
+  margin-top: 4px;
+  color: #9fa8c8;
+  font-size: 12px;
+}
+
+.sb-ocr-mode-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #2a2152;
+  color: #c7b6ff;
+}
+
+.sb-ocr-mode.active .sb-ocr-mode-icon {
+  background: #9b7bff;
+  color: #100c28;
+}
+
+.sb-ocr-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 34px 16px;
+  border: 1.5px dashed #45416e;
+  border-radius: 14px;
+  background: #0c1028;
+  color: #b7a0ff;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.sb-ocr-dropzone:hover,
+.sb-ocr-dropzone:focus-within {
+  border-color: #9b7bff;
+  background: #121633;
+}
+
+.sb-ocr-dropzone.disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.sb-ocr-dropzone strong {
+  color: #f5f2ff;
+  font-size: 14px;
+}
+
+.sb-ocr-dropzone small {
+  color: #9fa8c8;
+  font-size: 12px;
+}
+
+.sb-ocr-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.sb-ocr-preview img {
+  display: block;
+  max-width: min(320px, 100%);
+  max-height: 260px;
+  border: 1px solid #2d2b50;
+  border-radius: 12px;
+  object-fit: contain;
+  background: #0c1028;
+}
+
+.sb-ocr-preview-actions {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.sb-ocr-preview-actions p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sb-ocr-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.sb-ocr-run p {
+  margin: 0;
+}
+
+.sb-ocr-result {
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid #2d2b50;
+  border-radius: 14px;
+  background: #0c1028;
+  transition: opacity 0.2s ease;
+}
+
+.sb-ocr-result.unchecked {
+  opacity: 0.55;
+}
+
+.sb-ocr-result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.sb-ocr-result .sb-inventory-field input,
+.sb-ocr-result .sb-inventory-field select {
+  background: #15152f;
+}
+
+.sb-ocr-matches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sb-ocr-match {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #3a3a62;
+  border-radius: 12px;
+  background: #15152f;
+  cursor: pointer;
+}
+
+.sb-ocr-match:hover,
+.sb-ocr-match:focus-within {
+  border-color: #6c5bc2;
+}
+
+.sb-ocr-match.active {
+  border-color: #20d0a7;
+  box-shadow: 0 0 0 3px rgba(32, 208, 167, 0.15);
+}
+
+.sb-ocr-match strong {
+  color: #f5f2ff;
+  font-size: 13px;
+}
+
+.sb-ocr-match > small {
+  margin-top: -4px;
+  color: #9fa8c8;
+  font-size: 11px;
+}
+
+.sb-ocr-match .sb-catalog-macros div {
+  background: #0c1028;
+}
+
+.sb-ocr-result .sb-catalog-warning {
+  margin-top: 12px;
+}
+
+.sb-ocr-raw summary {
+  color: #c7b6ff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sb-ocr-raw pre {
+  margin: 14px 0 0;
+  padding: 14px;
+  border-radius: 10px;
+  background: #0c1028;
+  color: #c3c8e0;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sb-ocr-tips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-ocr-tips li {
+  display: flex;
+  gap: 10px;
+  color: #a8b0ce;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sb-ocr-tips svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #b7a0ff;
+}
+
+.sb-ocr-tips strong {
+  color: #f5f2ff;
+}
+
+@media (max-width: 900px) {
+  .sb-ocr-modes,
+  .sb-ocr-matches,
+  .sb-ocr-tips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sb-ocr-preview {
+    flex-direction: column;
+  }
+
+  .sb-agency-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sb-health-add-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+
+/* =========================================================
+   AGENCY GLOBE (AgencyGlobe.jsx on the Multi-Agency page)
+========================================================= */
+
+.sb-globe-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 30% 45%, rgba(74, 160, 255, 0.14), transparent 55%),
+    rgba(17, 18, 43, 0.92);
+}
+
+.sb-globe-wrap {
+  min-width: 0;
+}
+
+.sb-globe {
+  position: relative;
+  height: 330px;
+  border-radius: 14px;
+  outline: none;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.sb-globe:focus-visible {
+  box-shadow: 0 0 0 3px rgba(155, 123, 255, 0.35);
+}
+
+.sb-globe-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sb-globe-ring path {
+  fill: none;
+  stroke: #6c63ff;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+  vector-effect: non-scaling-stroke;
+}
+
+.sb-globe-ring.back {
+  z-index: 0;
+  opacity: 0.4;
+}
+
+.sb-globe-ring.front {
+  z-index: 3;
+  opacity: 0.85;
+}
+
+.sb-globe-earth {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: min(54%, 210px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  animation: sb-globe-glow 8s ease-in-out infinite;
+}
+
+.sb-globe-earth img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.sb-globe-earth.active {
+  box-shadow:
+    0 0 0 3px rgba(155, 123, 255, 0.55),
+    0 0 60px rgba(74, 160, 255, 0.45);
+}
+
+@keyframes sb-globe-glow {
+  0%, 100% { box-shadow: 0 0 40px rgba(74, 160, 255, 0.25); }
+  50% { box-shadow: 0 0 70px rgba(74, 160, 255, 0.45); }
+}
+
+.sb-globe-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #eef0ff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sb-globe-node-dot {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  background: var(--agency);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--agency) 55%, transparent);
+  color: #0f1230;
+  font-size: 16px;
+  font-weight: 800;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.sb-globe-node:hover .sb-globe-node-dot {
+  border-color: #fff;
+}
+
+.sb-globe-node.active .sb-globe-node-dot {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--agency) 35%, transparent),
+    0 0 30px var(--agency);
+}
+
+.sb-globe-node-label {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(12, 16, 40, 0.85);
+  color: #dfe0f5;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sb-globe-node.active .sb-globe-node-label {
+  background: var(--agency);
+  color: #0f1230;
+}
+
+.sb-globe-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.sb-globe-arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+.sb-globe-panel {
+  min-width: 0;
+}
+
+.sb-globe-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sb-globe-panel-head .sb-agency-mark {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  font-size: 17px;
+}
+
+.sb-globe-panel-head h2 {
+  margin: 0;
+  color: #f5f2ff;
+  font-size: 22px;
+}
+
+.sb-globe-panel-head p {
+  margin: 4px 0 0;
+  color: #9fa8c8;
+  font-size: 13px;
+}
+
+.sb-globe-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.sb-globe-stats div {
+  padding: 10px 6px;
+  border-radius: 10px;
+  background: #0c1028;
+  text-align: center;
+}
+
+.sb-globe-stats dt {
+  color: #8790b0;
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.sb-globe-stats dd {
+  margin: 4px 0 0;
+  color: #f5f2ff;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.sb-globe-stats dd.warn {
+  color: #ffb6c6;
+}
+
+/* Horizontally scrollable catalog preview. */
+.sb-globe-strip {
+  display: grid;
+  grid-auto-columns: 168px;
+  grid-auto-flow: column;
+  gap: 10px;
+  padding-bottom: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: #3a4170 transparent;
+  scrollbar-width: thin;
+}
+
+.sb-globe-strip-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #2d2b50;
+  border-radius: 12px;
+  background: #0c1028;
+  scroll-snap-align: start;
+}
+
+.sb-globe-strip-item.conflict {
+  border-color: #6b3f52;
+}
+
+.sb-globe-strip-item strong {
+  color: #f5f2ff;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.sb-globe-strip-item small {
+  color: #9fa8c8;
+  font-size: 11px;
+}
+
+.sb-globe-strip-item .sb-chip {
+  margin-top: auto;
+}
+
+.sb-globe-strip-item .sb-chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (max-width: 1100px) {
+  .sb-globe-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .sb-globe {
+    height: 260px;
+  }
+
+  .sb-globe-node-dot {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+  }
+
+  .sb-globe-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-globe-earth {
+    animation: none;
+  }
+}
+
+
+/* =========================================================
+   CREW HEALTH LINKS (targets panel, allergy flags)
+========================================================= */
+
+/* Warning shown on inventory rows and planned meals that
+   conflict with the user's allergies or conditions. */
+.sb-health-flag {
+  display: block;
+  margin-top: 4px;
+  color: #ffb6c6;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.sb-cell .sb-health-flag {
+  overflow: hidden;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.sb-health-targets {
+  background:
+    radial-gradient(ellipse at top right, rgba(32, 208, 167, 0.12), transparent 60%),
+    rgba(17, 18, 43, 0.92);
+}
+
+.sb-health-target-grid {
+  margin-top: 0;
+}
+
+.sb-health-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-health-rules li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #dfe0f5;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.sb-health-rules svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #20d0a7;
+}
+
+/* Selected allergen chip on the Inventory form. */
+.sb-chip.sb-chip-on {
+  border-color: #82455f;
+  background: #47232f;
+  color: #ffc4d2;
+}
+
+.sb-nutrition-footnote .sb-link,
+.sb-nutrition-footnote button.sb-link {
+  padding: 0;
+  font-size: inherit;
+}
+
+#sb-nutrition .sb-inline-warning {
+  margin: 12px 0 0;
+}
+
+
+/* =========================================================
+   ISS MENU SEARCH, ACTIVITY LEVEL, DERIVED ALLERGIES
+========================================================= */
+
+/* Five nutrition inputs (calories, protein, carbs, fat, sodium). */
+.sb-inventory-form-five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .sb-inventory-form-five {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Automatic Entry results grouped by source. */
+.sb-auto-entry-group {
+  margin-top: 14px;
+}
+
+.sb-auto-entry-group h4 {
+  margin: 0;
+  color: #c7b6ff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.sb-auto-entry-group h4 small {
+  color: #8790b0;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.sb-auto-entry-group .sb-auto-entry-matches {
+  margin-top: 8px;
+}
+
+/* Activity level select under the body measurements. */
+.sb-health-activity {
+  max-width: 420px;
+  margin-top: 18px;
+}
+
+/* Allergies added automatically by a medical condition. */
+.sb-diet-item-derived {
+  border-style: dashed;
+  border-color: #276d60;
+}
+
+
+/* =========================================================
+   SOURCE TAGS, AGENCY LOGOS, SIMPLER AGENCY PANEL
+========================================================= */
+
+/* Small tag after a food search result: ISS Standard / Saved / USDA. */
+.sb-source-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #23264a;
+  color: #aeb5d4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  vertical-align: middle;
+}
+
+.sb-source-tag.iss {
+  background: #2a2152;
+  color: #c7b6ff;
+}
+
+.sb-source-tag.usda {
+  background: #173b35;
+  color: #a6f0d6;
+}
+
+/* Agency logo images (src/assets/agencies/). */
+.sb-agency-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.sb-globe-node-dot.has-logo,
+.sb-agency-mark.has-logo {
+  padding: 5px;
+  background: #ffffff;
+}
+
+.sb-globe-panel-head .sb-agency-mark.has-logo {
+  width: 52px;
+  height: 52px;
+}
+
+.sb-globe-fullname {
+  color: #dfe0f5 !important;
+  font-weight: 600;
+}
+
+.sb-globe-stats.sb-globe-stats-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 320px;
+}
+
+/* Catalog filters: search and category only. */
+.sb-agency-catalog .sb-inventory-filters {
+  grid-template-columns: 2fr 1fr;
+}
+
+
+/* =========================================================
+   UTC MISSION CLOCK (MissionClock.jsx, dashboard header)
+========================================================= */
+
+.sb-mission-clock {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid #276d60;
+  border-radius: 14px;
+  background: #0c1028;
+}
+
+.sb-mission-clock div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.sb-mission-clock small {
+  color: #8790b0;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.sb-mission-clock strong {
+  color: #a6f0d6;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-mission-clock div + div {
+  padding-left: 16px;
+  border-left: 1px solid #2d2b50;
+}
+
+@media (max-width: 760px) {
+  .sb-mission-clock {
+    height: auto;
+    padding: 8px 12px;
+  }
+}
+
+
+/* =========================================================
+   MISSIONS PAGE (Missions.jsx)
+========================================================= */
+
+.sb-mission-clock.large {
+  height: auto;
+  padding: 14px 20px;
+}
+
+.sb-mission-clock.large strong {
+  font-size: 22px;
+}
+
+/* Mission progress bar with event markers. */
+.sb-mission-progress {
+  position: relative;
+  height: 10px;
+  margin: 4px 0 24px;
+  border-radius: 99px;
+  background: #2a2f55;
+}
+
+.sb-mission-progress > i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #6c63ff, #20d0a7);
+}
+
+.sb-mission-marker {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #0f1230;
+  border-radius: 50%;
+  background: var(--event);
+  transform: translate(-50%, -50%);
+}
+
+.sb-mission-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -8px 0 24px;
+}
+
+.sb-mission-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+/* Timeline list. */
+.sb-mission-timeline {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 22px;
+  list-style: none;
+}
+
+.sb-mission-timeline::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: 2px;
+  background: #2d2b50;
+}
+
+.sb-mission-timeline li {
+  position: relative;
+  padding-bottom: 16px;
+}
+
+.sb-mission-timeline li.past {
+  opacity: 0.5;
+}
+
+.sb-mission-dot {
+  position: absolute;
+  top: 4px;
+  left: -22px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #0f1230;
+  border-radius: 50%;
+  background: var(--event);
+}
+
+.sb-mission-event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: 10px;
+}
+
+.sb-mission-event strong {
+  display: block;
+  color: #f5f2ff;
+  font-size: 14px;
+}
+
+.sb-mission-event small {
+  color: #9fa8c8;
+  font-size: 12px;
+}
+
+.sb-mission-event p {
+  margin: 4px 0 0;
+  color: #c3c8e0;
+  font-size: 12px;
+}
+
+.sb-mission-countdown {
+  color: var(--event);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sb-mission-wide {
+  grid-column: 1 / -1;
+}
+
+.sb-mission-save {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+@media (max-width: 1100px) {
+  .sb-mission-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Mission plan and event schedule cards sit side by side;
+   the timeline spans the full width below them. */
+.sb-mission-layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 4px;
+}
+
+.sb-mission-add {
+  margin-top: 18px;
+}
+
+.sb-mission-clock strong em {
+  color: #8790b0;
+  font-size: 0.8em;
+  font-style: normal;
+}
+
+/* Missions: inline save results and the unsaved-preview tag. */
+.sb-mission-status {
+  margin: 14px 0 0;
+}
+
+.sb-unsaved-tag {
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #40331d;
+  color: #ffdb91;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Missions: switcher row (select, New mission, Delete). */
+.sb-mission-switcher-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.sb-mission-switcher-row .sb-inventory-field {
+  flex: 1 1 320px;
+}
+
+.sb-mission-switcher-row button {
+  min-height: 44px;
+}
+
+.sb-mission-delete:hover:not(:disabled) {
+  border-color: #82455f;
+  background: #47232f;
+  color: #ffb6c6;
+}

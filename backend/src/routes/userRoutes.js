@@ -165,4 +165,26 @@ router.delete(
 
 // Export the router so app.js can register
 // the user endpoints with the backend server.
+// Crew health profile: sex, height, weight, and
+// pre-existing medical conditions.
+router.get(
+  "/health-profile",
+  verifyToken,
+  userController.getHealthProfile
+);
+
+router.put(
+  "/health-profile",
+  verifyToken,
+  userController.updateHealthProfile
+);
+
+// Personal nutrition targets, condition rules, effective
+// allergies, and crew totals calculated from Crew Health.
+router.get(
+  "/health-summary",
+  verifyToken,
+  userController.getHealthSummary
+);
+
 module.exports = router;

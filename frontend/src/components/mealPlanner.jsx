@@ -38,6 +38,12 @@ import { useRefreshOnReturn } from "../useRefreshOnReturn";
 // nutrition targets, and food icons.
 import { CREW, TARGETS, FoodIcon } from "../spacebyteConfig";
 
+// Live mission day, counted from CREW.missionStart.
+import { missionDay } from "../missionTime";
+
+// Shared mission plan (start date).
+import { useMission } from "../useMission";
+
 // Meal types displayed in the weekly calendar.
 // A snack row follows breakfast and another follows lunch.
 const MEAL_TYPES = [
@@ -140,6 +146,12 @@ export default function MealPlanner({ user }) {
   // Food items available for meal planning.
   const [inventory, setInventory] = useState([]);
 
+  // Personal daily targets from Crew Health (null = defaults).
+  const [targets, setTargets] = useState(null);
+
+  // Mission start date from the Missions page.
+  const { mission: missionPlan } = useMission();
+
   // Controls which week is displayed.
   // 0 = current week, -1 = previous week, 1 = next week.
   const [weekOffset, setWeekOffset] = useState(0);
@@ -228,6 +240,10 @@ export default function MealPlanner({ user }) {
       // Save the retrieved data in React state.
       setMeals(planResult);
       setInventory(inventoryResult);
+
+      // Each inventory item already carries healthConflicts
+      // for this user; targets come from Crew Health.
+      setTargets(dashboardResult?.nutrition?.targets || null);
     } catch (err) {
       // Log the technical error for debugging.
       console.error("Meal planner loading error:", err);
@@ -290,7 +306,7 @@ export default function MealPlanner({ user }) {
   const missionWeek = Math.max(
     1,
     Math.ceil(
-      ((Number(CREW?.missionDay) || 1) + weekOffset * 7) / 7
+      ((missionDay(new Date(), missionPlan.startDate) ?? (Number(CREW?.missionDay) || 1)) + weekOffset * 7) / 7
     )
   );
 
@@ -604,29 +620,35 @@ export default function MealPlanner({ user }) {
    Carbohydrates: 350 g
    Fat: 90 g
   */
+  // Personal target from Crew Health, then the shared
+  // config, then the built-in default.
+  function dailyTarget(key, fallback) {
+    return Number(targets?.[key]) || Number(TARGETS?.[key]) || fallback;
+  }
+
   const ration = [
     {
       label: "Calories",
       value: sumPerDay("calories"),
-      target: Number(TARGETS?.calories) || 2800,
+      target: dailyTarget("calories", 2800),
       color: "#5ad1b0",
     },
     {
       label: "Protein",
       value: sumPerDay("protein"),
-      target: Number(TARGETS?.protein) || 120,
+      target: dailyTarget("protein", 120),
       color: "#6c63ff",
     },
     {
       label: "Carbs",
       value: sumPerDay("carbs"),
-      target: Number(TARGETS?.carbs) || 350,
+      target: dailyTarget("carbs", 350),
       color: "#f9d56e",
     },
     {
       label: "Fat",
       value: sumPerDay("fat"),
-      target: Number(TARGETS?.fat) || 90,
+      target: dailyTarget("fat", 90),
       color: "#ee5fa7",
     },
   ].map((item) => ({
@@ -660,20 +682,46 @@ export default function MealPlanner({ user }) {
     inventory.map((food) => [String(food.id), food])
   );
 
-  // Find the first planned meal that uses low-stock
-  // or expired inventory.
-  const lowMeal = weekMeals
-    .filter((meal) =>
-      ["LOW", "EXPIRED"].includes(
-        String(
-          byId[String(meal.foodId)]?.status || ""
-        ).toUpperCase()
-      )
-    )
+  // Crew Health warnings for one food: allergy/condition
+  // conflicts plus the diabetes per-meal carb limit.
+  function healthWarnings(food) {
+    if (!food) return [];
 
-    // Sort matching meals by date so the earliest meal
-    // in the displayed week is considered first.
-    .sort((a, b) => mealDate(a).localeCompare(mealDate(b)))[0];
+    const warnings = [...(food.healthConflicts || [])];
+    const carbLimit = Number(targets?.perMealCarbLimit);
+
+    if (carbLimit && Number(food.carbs) > carbLimit) {
+      warnings.push(`${food.carbs} g carbs (limit ${carbLimit} g per meal)`);
+    }
+
+    return warnings;
+  }
+
+  // Find the first planned meal that conflicts with this
+  // user's health needs, or uses low-stock / expired food.
+  // Health conflicts are listed first.
+  const lowMeal = weekMeals
+    .filter((meal) => {
+      const food = byId[String(meal.foodId)];
+
+      return (
+        healthWarnings(food).length > 0 ||
+        ["LOW", "EXPIRED"].includes(
+          String(food?.status || "").toUpperCase()
+        )
+      );
+    })
+    // Health conflicts first, then the earliest date.
+    .sort(
+      (a, b) =>
+        Number(healthWarnings(byId[String(b.foodId)]).length > 0) -
+          Number(healthWarnings(byId[String(a.foodId)]).length > 0) ||
+        mealDate(a).localeCompare(mealDate(b))
+    )[0];
+
+  const lowMealWarnings = lowMeal
+    ? healthWarnings(byId[String(lowMeal.foodId)])
+    : [];
 
   /*
    * Find an available replacement food.
@@ -702,6 +750,12 @@ export default function MealPlanner({ user }) {
       // Exclude low-stock and expired inventory.
       // Food expiring soon can still be suggested.
       if (status === "LOW" || status === "EXPIRED") {
+        return false;
+      }
+
+      // Never suggest food that conflicts with this user's
+      // allergies, preferences, or conditions.
+      if (healthWarnings(food).length > 0) {
         return false;
       }
 
@@ -771,14 +825,20 @@ export default function MealPlanner({ user }) {
           DAY_LABELS[dayIndex].slice(1).toLowerCase()
         : "that day";
 
-    // Build the replacement suggestion.
+    // Build the replacement suggestion. Health conflicts
+    // explain the reason; otherwise the food is low.
+    const reason = lowMealWarnings.length
+      ? `doesn't fit your Crew Health needs (${lowMealWarnings.join(", ")})`
+      : "is running low";
+
     swapText = `${
       lowMeal.foodName || "Planned food"
-    } is running low. Try ${alternative.name} on ${dayName}.`;
+    } ${reason}. Try ${alternative.name} on ${dayName}.`;
   } else if (lowMeal) {
     // Explain why a replacement cannot currently be suggested.
-    swapText =
-      "A planned food is running low. Add available food to inventory to see a suggested swap.";
+    swapText = lowMealWarnings.length
+      ? `${lowMeal.foodName || "A planned food"} doesn't fit your Crew Health needs (${lowMealWarnings.join(", ")}). Add a safe alternative to inventory to see a suggested swap.`
+      : "A planned food is running low. Add available food to inventory to see a suggested swap.";
   }
 
   /*
@@ -813,9 +873,9 @@ export default function MealPlanner({ user }) {
             <h2>Week {missionWeek}</h2>
 
             <span className="sb-muted">
-              Crew of {CREW?.size ?? 1} ·{" "}
-              {(Number(TARGETS?.calories) || 2800).toLocaleString()} kcal
-              target
+              Crew of {CREW?.size ?? 1} · Your target{" "}
+              {dailyTarget("calories", 2800).toLocaleString()} kcal
+              {targets?.personalized ? " (from Crew Health)" : " (default)"}
             </span>
           </div>
 
@@ -978,10 +1038,22 @@ export default function MealPlanner({ user }) {
                             // Get the selected inventory document ID.
                             const foodId = event.target.value;
 
-                            // Save the selected food if an ID was provided.
-                            if (foodId) {
-                              addMeal(foodId);
+                            if (!foodId) return;
+
+                            // Ask before planning food that conflicts
+                            // with this user's Crew Health needs.
+                            const warnings = healthWarnings(byId[foodId]);
+
+                            if (
+                              warnings.length > 0 &&
+                              !window.confirm(
+                                `${byId[foodId]?.name || "This food"}: ${warnings.join(", ")}.\n\nPlan it anyway?`
+                              )
+                            ) {
+                              return;
                             }
+
+                            addMeal(foodId);
                           }}
                         >
                           <option value="" disabled>
@@ -998,6 +1070,9 @@ export default function MealPlanner({ user }) {
                             const outOfStock =
                               Number(food.quantity) <= 0;
 
+                            // Crew Health warnings shown in the option.
+                            const warnings = healthWarnings(food);
+
                             return (
                               <option
                                 key={foodId || food.name}
@@ -1008,8 +1083,10 @@ export default function MealPlanner({ user }) {
                                   outOfStock
                                 }
                               >
+                                {warnings.length ? "⚠ " : ""}
                                 {food.name || "Unnamed food"}
                                 {outOfStock ? " — Out of stock" : ""}
+                                {warnings.length ? ` — ${warnings.join(", ")}` : ""}
                               </option>
                             );
                           })}
@@ -1045,6 +1122,16 @@ export default function MealPlanner({ user }) {
                         <span>
                           {first.foodName || "Planned food"}
                         </span>
+
+                        {/* Crew Health warning for this meal */}
+                        {healthWarnings(byId[String(first.foodId)]).length > 0 && (
+                          <small
+                            className="sb-health-flag"
+                            title={healthWarnings(byId[String(first.foodId)]).join(", ")}
+                          >
+                            ⚠ {healthWarnings(byId[String(first.foodId)])[0]}
+                          </small>
+                        )}
 
                         {/* =====================================
                             EATEN STATUS

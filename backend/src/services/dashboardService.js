@@ -58,15 +58,13 @@ const {
 } = require("./nutritionService");
 
 
-// ==========================================
-//          DASHBOARD CONFIGURATION
-// ==========================================
-
-// Set the daily calorie target used by the dashboard.
-//
-// Keep this value consistent with nutritionController.js
-// so the dashboard and nutrition page display the same target.
-const CALORIE_TARGET = 2800;
+// Crew Health: personal targets, allergy conflicts,
+// and crew totals.
+const {
+  getHealthContext,
+  getCrewTargets,
+  withConflicts
+} = require("./healthService");
 
 
 // ==========================================
@@ -109,6 +107,14 @@ async function getDashboard(userId) {
   // identify which user's consumption records to retrieve.
   const nutrition = await getTodayNutrition(userId);
 
+  // Crew Health data for this user and the whole crew.
+  const [health, crew] = await Promise.all([
+    getHealthContext(userId),
+    getCrewTargets()
+  ]);
+
+  const calorieTarget = health.targets.calories;
+
 
   // ----------------------------------------
   // 3. CALCULATE INVENTORY STATUSES
@@ -125,10 +131,16 @@ async function getDashboard(userId) {
   // LOW      - Inventory quantity is running low.
   // EXPIRING - Food is approaching its expiration date.
   // EXPIRED  - Food has passed its expiration date.
-  const items = inventory.map(food => ({
-    ...food,
-    status: getFoodStatus(food)
-  }));
+  //
+  // healthConflicts lists reasons the item conflicts with
+  // this user's allergies, preferences, or conditions.
+  const items = withConflicts(
+    inventory.map(food => ({
+      ...food,
+      status: getFoodStatus(food)
+    })),
+    health.effectiveRestrictions
+  );
 
 
   // ----------------------------------------
@@ -167,7 +179,17 @@ async function getDashboard(userId) {
   // Math.max(0, ...) prevents remaining calories
   // from becoming negative if the user exceeds the target.
   const caloriesRemaining =
-    Math.max(0, CALORIE_TARGET - (Number(nutrition.calories) || 0));
+    Math.max(0, calorieTarget - (Number(nutrition.calories) || 0));
+
+  // Total calories in stock, and how many days they would
+  // feed the crew at the crew's combined daily target.
+  const totalKcal = items.reduce(
+    (total, food) =>
+      total + (Number(food.quantity) || 0) * (Number(food.calories) || 0),
+    0
+  );
+
+  const foodDays = Math.floor(totalKcal / Math.max(1, crew.calories));
 
 
   // ----------------------------------------
@@ -204,8 +226,27 @@ async function getDashboard(userId) {
     // Nutrition totals and daily calorie information.
     nutrition: {
       ...nutrition,
-      calorieTarget: CALORIE_TARGET,
-      caloriesRemaining
+      calorieTarget,
+      caloriesRemaining,
+
+      // Personal calorie, protein, carb, and fat targets.
+      targets: health.targets
+    },
+
+    // Crew Health summary for this user.
+    health: {
+      personalized: health.targets.personalized,
+      notes: health.rules.notes,
+      restrictions: health.effectiveRestrictions,
+      conflictingItems: items.filter(food => food.healthConflicts.length > 0).length
+    },
+
+    // Whole-crew totals, used for food-supply days.
+    crew,
+
+    stats: {
+      kcalTarget: crew.calories,
+      foodDays
     }
 
   };

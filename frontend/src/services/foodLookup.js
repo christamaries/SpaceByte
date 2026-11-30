@@ -28,6 +28,137 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || "http://localhost:5001";
 
+// The backend requires a signed-in user for food lookups.
+import { auth } from "../firebase";
+
+// Build the Authorization header from the current
+// Firebase user's ID token.
+async function authHeaders() {
+  const user = auth.currentUser;
+
+  if (!user) {
+    throw new Error("Please sign in to look up nutrition information.");
+  }
+
+  return { Authorization: `Bearer ${await user.getIdToken()}` };
+}
+
+// ===========================================================
+// CHECK THE USDA CONNECTION
+// ===========================================================
+
+// Returns { connected, message, latencyMs, checkedAt }.
+// connected is false (with a message) when the backend is
+// down, the key is missing or wrong, or USDA is unreachable.
+export async function checkUsdaStatus() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/food-lookup/status`, {
+      headers: await authHeaders(),
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      return {
+        connected: false,
+        message: data.error || data.message || `Backend returned status ${response.status}.`,
+      };
+    }
+
+    return data;
+
+  } catch (err) {
+    // fetch() itself fails when the backend is not running.
+    return {
+      connected: false,
+      message:
+        err.message === "Failed to fetch"
+          ? "Cannot reach the SpaceByte backend. Is it running (npm run dev in backend)?"
+          : err.message,
+    };
+  }
+}
+
+// ===========================================================
+// ISS STANDARD MENU
+// ===========================================================
+
+// Returns the NASA ISS Standard Menu items:
+// [{ name, type, servingGrams, calories, protein, carbs,
+//    fat, sodiumMg, allergens }]
+export async function getIssMenu() {
+  const response = await fetch(`${API_BASE_URL}/food-lookup/iss-menu`, {
+    headers: await authHeaders(),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || `Could not load the ISS menu (status ${response.status}).`);
+  }
+
+  return Array.isArray(data.items) ? data.items : [];
+}
+
+// ===========================================================
+// SEARCH ALL FOOD SOURCES BY NAME
+// ===========================================================
+
+// Returns { iss, saved, usda, usdaError }:
+// - iss:   ISS Standard Menu items (per serving)
+// - saved: foods already entered in SpaceByte (per serving)
+// - usda:  USDA FoodData Central matches (per 100 g)
+export async function searchFoods(name) {
+  const params = new URLSearchParams({ name: String(name || "").trim() });
+
+  const response = await fetch(
+    `${API_BASE_URL}/food-lookup/search?${params.toString()}`,
+    { headers: await authHeaders() }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || `Food search failed with status ${response.status}`);
+  }
+
+  return {
+    iss: data.iss || [],
+    saved: data.saved || [],
+    usda: data.usda || [],
+    usdaError: data.usdaError || null,
+  };
+}
+
+// ===========================================================
+// LOOK UP A BARCODE
+// ===========================================================
+
+// Returns the matching product, or null when USDA has no
+// product with this barcode.
+export async function lookupBarcode(code) {
+  const digits = String(code || "").replace(/\D/g, "");
+
+  const response = await fetch(
+    `${API_BASE_URL}/food-lookup/barcode/${encodeURIComponent(digits)}`,
+    { headers: await authHeaders() }
+  );
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || `Barcode lookup failed with status ${response.status}`
+    );
+  }
+
+  return data.product || null;
+}
+
 // ===========================================================
 // SEARCH FOR FOOD
 // ===========================================================
@@ -61,7 +192,8 @@ export async function lookupFood(name, limit = 3) {
   // ---------------------------------------------------------
 
   const response = await fetch(
-    `${API_BASE_URL}/food-lookup?${params.toString()}`
+    `${API_BASE_URL}/food-lookup?${params.toString()}`,
+    { headers: await authHeaders() }
   );
 
   // ---------------------------------------------------------

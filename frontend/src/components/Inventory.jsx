@@ -50,6 +50,9 @@ import { useRefreshOnReturn } from "../useRefreshOnReturn";
 // Shared list of inventory item types.
 import { ITEM_TYPES } from "../spacebyteConfig";
 
+// USDA barcode and name lookup that fills in the form.
+import AutoEntry from "./AutoEntry";
+
 // Import the shared SpaceByte interface styles.
 import "../spacebyte-ui.css";
 
@@ -84,7 +87,48 @@ const EMPTY_FORM = {
   // Inventory is marked LOW when its quantity
   // reaches or falls below this threshold.
   lowStockThreshold: "10",
+
+  // How the item was entered. Automatic Entry changes this
+  // to "USDA barcode lookup" or "USDA name search".
+  source: "Manual entry",
+
+  // Allergens in the item, checked against each crew
+  // member's Crew Health allergies and conditions.
+  allergens: [],
+
+  // Sodium per serving (mg). Filled from the ISS menu;
+  // used by the hypertension rule.
+  sodium: "",
+
+  // Package barcode. Saved with the item so the barcode
+  // lookup finds it next time, even if it is not in USDA.
+  barcode: "",
 };
+
+// Common allergens offered as checkboxes on the form.
+const COMMON_ALLERGENS = [
+  "Dairy",
+  "Eggs",
+  "Gluten",
+  "Peanuts",
+  "Tree nuts",
+  "Soy",
+  "Fish",
+  "Shellfish",
+  "Sesame",
+];
+
+// Today + days as YYYY-MM-DD. Matches the date the backend
+// sets automatically when only a shelf life is entered.
+function dateAfterDays(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + Math.round(Number(days)));
+
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${date.getFullYear()}-${month}-${day}`;
+}
 
 // Defines the nutrition fields displayed in the form.
 // The name connects each field to the corresponding
@@ -96,6 +140,7 @@ const NUTRITION_FIELDS = [
   { name: "carbs", label: "Carbohydrates", unit: "g" },
   { name: "fat", label: "Fat", unit: "g" },
   { name: "fiber", label: "Fiber", unit: "g" },
+  { name: "sodium", label: "Sodium", unit: "mg" },
 ];
 
 // ==========================================
@@ -619,6 +664,14 @@ export default function Inventory({ user }) {
           form.lowStockThreshold.trim() === ""
             ? 10
             : Number(form.lowStockThreshold),
+
+        source: form.source,
+
+        allergens: form.allergens,
+
+        sodium: form.sodium.trim() === "" ? null : Number(form.sodium),
+
+        barcode: form.barcode.replace(/\D/g, ""),
       };
 
       // Send an authenticated POST request to create
@@ -639,9 +692,16 @@ export default function Inventory({ user }) {
       // Reset the form to its original default values.
       setForm({ ...EMPTY_FORM });
 
-      // Display a success message.
+      // Display a success message. merged means the backend
+      // added the quantity to a matching item already in stock.
       setNotice(
-        `${payload.name} was successfully added to inventory.`
+        response.merged
+          ? t("inventoryPage.mergedNotice", {
+              name: payload.name,
+              quantity: payload.quantity,
+              total: response.item.quantity,
+            })
+          : t("inventoryPage.addedNotice", { name: payload.name })
       );
 
       // Reload inventory so the newly saved item
@@ -1002,13 +1062,41 @@ export default function Inventory({ user }) {
           <PackagePlus color="#b7a0ff" size={24} aria-hidden="true" />
         </div>
 
+        {/* AUTOMATIC ENTRY: fills the form from USDA.
+            Kept outside the <form> so its Enter key and
+            buttons never submit the inventory form. */}
+        <AutoEntry
+          disabled={saving}
+          // Start from a blank form so nothing from an earlier
+          // lookup (type, allergens, sodium) carries over. Keep
+          // what the user set for quantity and alerts.
+          onFill={(fields) =>
+            setForm((previous) => ({
+              ...EMPTY_FORM,
+              quantity: previous.quantity,
+              lowStockThreshold: previous.lowStockThreshold,
+              expirationDate: previous.expirationDate,
+
+              // A scanned barcode stays when a Food search result
+              // is chosen next, linking that barcode to the food.
+              barcode: previous.barcode,
+              ...fields,
+            }))
+          }
+        />
+
         {/* Submitting this form calls handleSubmit. */}
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="sb-inventory-divider">
 
           {/* BASIC FOOD INFORMATION */}
 
           <h3 className="sb-inventory-subheading">
             {t("inventoryPage.foodInformation")}
+            {form.source !== "Manual entry" && (
+              <span className="sb-inventory-status sb-status-ok sb-autofill-badge">
+                {t("inventoryPage.autoFilled")} · {form.source.toUpperCase()}
+              </span>
+            )}
           </h3>
 
           <div className="sb-inventory-form sb-inventory-form-three">
@@ -1023,7 +1111,6 @@ export default function Inventory({ user }) {
                 required
                 value={form.name}
                 onChange={handleChange}
-                placeholder={t("inventoryPage.searchPlaceholder")}
               />
             </label>
 
@@ -1110,6 +1197,25 @@ export default function Inventory({ user }) {
                 value={form.expirationDate}
                 onChange={handleChange}
               />
+              {!form.expirationDate && Number(form.shelfLife) > 0 && (
+                <small className="sb-inventory-hint sb-autofill-hint">
+                  {t("inventoryPage.expiryAuto", { date: dateAfterDays(form.shelfLife) })}
+                </small>
+              )}
+            </label>
+
+            {/* Optional barcode, filled by a barcode scan. */}
+            <label className="sb-inventory-field">
+              <span>{t("inventoryPage.barcode")}</span>
+              <input
+                name="barcode"
+                type="text"
+                inputMode="numeric"
+                maxLength={14}
+                value={form.barcode}
+                onChange={handleChange}
+                placeholder={t("inventoryPage.optional")}
+              />
             </label>
 
             {/* Set the quantity at which the backend
@@ -1145,7 +1251,7 @@ export default function Inventory({ user }) {
               {t("inventoryPage.nutritionHelp")}
             </p>
 
-            <div className="sb-inventory-form sb-inventory-form-four">
+            <div className="sb-inventory-form sb-inventory-form-three">
 
               {/* Generate the nutrition inputs from
                   the NUTRITION_FIELDS configuration. */}
@@ -1166,6 +1272,44 @@ export default function Inventory({ user }) {
                 </label>
               ))}
 
+            </div>
+          </div>
+
+          {/* ALLERGENS */}
+
+          {/* Checked against each crew member's allergies and
+              medical conditions on the Crew Health page. */}
+          <div className="sb-inventory-divider">
+            <h3 className="sb-inventory-subheading">{t("inventoryPage.allergens")}</h3>
+
+            <p className="sb-inventory-subtitle sb-inventory-subtitle-tight">
+              {t("inventoryPage.allergensHelp")}
+            </p>
+
+            <div className="sb-health-suggestions" role="group" aria-label={t("inventoryPage.allergens")}>
+              {COMMON_ALLERGENS.map((allergen) => {
+                const selected = form.allergens.includes(allergen);
+
+                return (
+                  <button
+                    key={allergen}
+                    type="button"
+                    className={`sb-chip${selected ? " sb-chip-on" : ""}`}
+                    aria-pressed={selected}
+                    onClick={() =>
+                      setForm((previous) => ({
+                        ...previous,
+                        allergens: selected
+                          ? previous.allergens.filter((item) => item !== allergen)
+                          : [...previous.allergens, allergen],
+                      }))
+                    }
+                  >
+                    {selected ? "✓ " : ""}
+                    {allergen}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -1352,6 +1496,17 @@ export default function Inventory({ user }) {
                             defaultValue: item.type || "Other"
                           })}
                         </small>
+
+                        {/* Conflicts with this user's allergies,
+                            preferences, or conditions (Crew Health). */}
+                        {item.healthConflicts?.length > 0 && (
+                          <small
+                            className="sb-health-flag"
+                            title={t("inventoryPage.healthFlagTitle")}
+                          >
+                            ⚠ {item.healthConflicts.join(" · ")}
+                          </small>
+                        )}
                       </td>
 
                       {/* Adjustable quantity. */}

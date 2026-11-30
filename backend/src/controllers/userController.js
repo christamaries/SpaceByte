@@ -884,3 +884,274 @@ exports.deleteDietaryRestriction = async (req, res) => {
     });
   }
 };
+
+
+// ==========================================
+//          CREW HEALTH PROFILE
+// ==========================================
+
+// Values accepted for the sex field.
+// An empty string means the crew member has not answered.
+const SEX_OPTIONS = [
+  "",
+  "Female",
+  "Male",
+  "Intersex",
+  "Prefer not to say"
+];
+
+// Units accepted for height and weight.
+const HEIGHT_UNITS = ["cm", "in"];
+const WEIGHT_UNITS = ["kg", "lb"];
+
+
+// Convert an optional measurement into a number or null.
+//
+// Returns:
+// - null when the field is empty.
+// - a number when it is valid and within range.
+// - undefined when it is invalid, so the caller can reject it.
+function readMeasurement(value, max) {
+  if (value === "" || value === null || value === undefined) {
+    return null;
+  }
+
+  const number = Number(value);
+
+  if (!Number.isFinite(number) || number <= 0 || number > max) {
+    return undefined;
+  }
+
+  // Keep one decimal place.
+  return Math.round(number * 10) / 10;
+}
+
+
+// Default profile returned before anything has been saved.
+const EMPTY_HEALTH_PROFILE = {
+  sex: "",
+  age: null,
+  activityLevel: "moderate",
+  height: null,
+  heightUnit: "cm",
+  weight: null,
+  weightUnit: "kg",
+  medicalConditions: [],
+  medicalNotes: ""
+};
+
+
+// HTTP endpoint: GET /users/health-profile
+//
+// PURPOSE:
+// Return the signed-in crew member's health profile.
+//
+// The profile is stored in the healthProfile field of
+// users/{uid}. Allergies and food preferences stay in the
+// existing dietaryRestrictions subcollection.
+exports.getHealthProfile = async (req, res) => {
+  try {
+    const uid = req.user.uid;
+
+    const userDocument = await db.collection("users").doc(uid).get();
+
+    const saved = userDocument.exists
+      ? userDocument.data().healthProfile
+      : null;
+
+    return res.status(200).json({
+      healthProfile: { ...EMPTY_HEALTH_PROFILE, ...(saved || {}) }
+    });
+
+  } catch (error) {
+    console.error("Get health profile error:", error);
+
+    return res.status(500).json({
+      message: "Unable to load the health profile."
+    });
+  }
+};
+
+
+// HTTP endpoint: PUT /users/health-profile
+//
+// EXPECTED REQUEST BODY:
+// {
+//   "sex": "Female",
+//   "height": 168,
+//   "heightUnit": "cm",
+//   "weight": 62.5,
+//   "weightUnit": "kg",
+//   "medicalConditions": ["Asthma"],
+//   "medicalNotes": "Carries an inhaler."
+// }
+//
+// Every field is optional. The whole profile is replaced
+// with the validated values.
+exports.updateHealthProfile = async (req, res) => {
+  try {
+    const uid = req.user.uid;
+    const body = req.body || {};
+
+    // ------------------------------------------
+    // VALIDATE SEX
+    // ------------------------------------------
+
+    const sex = body.sex ? String(body.sex).trim() : "";
+
+    if (!SEX_OPTIONS.includes(sex)) {
+      return res.status(400).json({
+        message: "Please choose a valid option for sex."
+      });
+    }
+
+    // ------------------------------------------
+    // VALIDATE HEIGHT AND WEIGHT
+    // ------------------------------------------
+
+    const heightUnit = HEIGHT_UNITS.includes(body.heightUnit)
+      ? body.heightUnit
+      : "cm";
+
+    const weightUnit = WEIGHT_UNITS.includes(body.weightUnit)
+      ? body.weightUnit
+      : "kg";
+
+    // Upper limits are generous so no real person is rejected.
+    const height = readMeasurement(
+      body.height,
+      heightUnit === "cm" ? 275 : 108
+    );
+
+    const weight = readMeasurement(
+      body.weight,
+      weightUnit === "kg" ? 400 : 880
+    );
+
+    if (height === undefined) {
+      return res.status(400).json({
+        message: "Please enter a valid height."
+      });
+    }
+
+    if (weight === undefined) {
+      return res.status(400).json({
+        message: "Please enter a valid weight."
+      });
+    }
+
+    // ------------------------------------------
+    // CLEAN UP MEDICAL CONDITIONS
+    // ------------------------------------------
+
+    // Keep up to 30 unique, non-empty condition names.
+    const medicalConditions = Array.isArray(body.medicalConditions)
+      ? [...new Set(
+          body.medicalConditions
+            .map((condition) => String(condition).trim().slice(0, 100))
+            .filter(Boolean)
+        )].slice(0, 30)
+      : [];
+
+    const medicalNotes = body.medicalNotes
+      ? String(body.medicalNotes).trim().slice(0, 2000)
+      : "";
+
+    // Age is optional. It improves the calorie estimate.
+    const age = readMeasurement(body.age, 120);
+
+    if (age === undefined) {
+      return res.status(400).json({
+        message: "Please enter a valid age."
+      });
+    }
+
+    // Activity level for the NASA worksheet factors
+    // (1.2, 1.55, 1.9). Defaults to moderate.
+    const activityLevel = ["sedentary", "moderate", "very_active"].includes(body.activityLevel)
+      ? body.activityLevel
+      : "moderate";
+
+    const healthProfile = {
+      sex,
+      age: age === null ? null : Math.round(age),
+      activityLevel,
+      height,
+      heightUnit,
+      weight,
+      weightUnit,
+      medicalConditions,
+      medicalNotes
+    };
+
+    // ------------------------------------------
+    // SAVE THE PROFILE
+    // ------------------------------------------
+
+    // merge: true keeps the user's other profile fields.
+    await db.collection("users").doc(uid).set(
+      {
+        healthProfile: {
+          ...healthProfile,
+          updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        }
+      },
+      { merge: true }
+    );
+
+    return res.status(200).json({
+      message: "Health profile saved.",
+      healthProfile
+    });
+
+  } catch (error) {
+    console.error("Update health profile error:", error);
+
+    return res.status(500).json({
+      message: "Unable to save the health profile."
+    });
+  }
+};
+
+
+// ==========================================
+//          HEALTH SUMMARY
+// ==========================================
+
+// HTTP endpoint: GET /users/health-summary
+//
+// PURPOSE:
+// Give the frontend everything Crew Health changes about
+// food management, in one request:
+//
+// {
+//   targets:   personal daily calories/protein/carbs/fat,
+//   notes:     medical-condition rules that apply,
+//   restrictions: allergies/preferences plus allergens
+//                 implied by conditions (e.g. celiac -> Gluten),
+//   crew:      the whole crew's daily totals
+// }
+exports.getHealthSummary = async (req, res) => {
+  try {
+    const { getHealthContext, getCrewTargets } = require("../services/healthService");
+
+    const [context, crew] = await Promise.all([
+      getHealthContext(req.user.uid),
+      getCrewTargets()
+    ]);
+
+    return res.status(200).json({
+      targets: context.targets,
+      notes: context.rules.notes,
+      restrictions: context.effectiveRestrictions,
+      crew
+    });
+
+  } catch (error) {
+    console.error("Get health summary error:", error);
+
+    return res.status(500).json({
+      message: "Unable to load the health summary."
+    });
+  }
+};

@@ -581,53 +581,41 @@ function normalizeUsdaFood(food) {
     )
   };
 
-  let per100g = {
+  const emptyNutrition = {
     calories: null,
     protein: null,
     carbs: null,
     fat: null
   };
 
+  // USDA values are already per 100 g (or 100 ml).
+  let per100g = rawNutrition;
+  let servingNutrition = emptyNutrition;
   let nutritionBasis = "100 g";
 
-  if (!isBranded) {
-    per100g = rawNutrition;
-  } else {
+  if (isBranded) {
     const servingSize = toNumber(food.servingSize);
 
     const servingUnit = String(
       food.servingSizeUnit || ""
     ).toLowerCase();
 
-    if (servingSize > 0 && servingUnit === "g") {
-      const multiplier = 100 / servingSize;
+    const isLiquid = ["ml", "mlt"].includes(servingUnit);
+    const isMetric = isLiquid || ["g", "grm"].includes(servingUnit);
 
-      per100g = {
-        calories:
-          rawNutrition.calories === null
-            ? null
-            : toNumber(rawNutrition.calories * multiplier),
+    if (servingSize > 0 && isMetric) {
+      servingNutrition = Object.fromEntries(
+        Object.entries(rawNutrition).map(([key, value]) => [
+          key,
+          value === null ? null : toNumber((value * servingSize) / 100)
+        ])
+      );
+    }
 
-        protein:
-          rawNutrition.protein === null
-            ? null
-            : toNumber(rawNutrition.protein * multiplier),
-
-        carbs:
-          rawNutrition.carbs === null
-            ? null
-            : toNumber(rawNutrition.carbs * multiplier),
-
-        fat:
-          rawNutrition.fat === null
-            ? null
-            : toNumber(rawNutrition.fat * multiplier)
-      };
-    } else if (servingSize > 0 && servingUnit === "ml") {
+    if (isLiquid) {
       // 100 ml is not automatically equivalent to 100 g.
+      per100g = emptyNutrition;
       nutritionBasis = "100 ml";
-    } else {
-      nutritionBasis = "serving";
     }
   }
 
@@ -643,7 +631,7 @@ function normalizeUsdaFood(food) {
     },
     nutritionBasis,
     per100g,
-    servingNutrition: rawNutrition
+    servingNutrition
   };
 }
 
@@ -1072,9 +1060,175 @@ async function lookupFood(name, limit = 3) {
   };
 }
 
-// -----------------------------------------------------------
-// Export the lookup function for the route.
-// -----------------------------------------------------------
+// ===========================================================
+// BARCODE LOOKUP (AUTOMATED ENTRY)
+// ===========================================================
+
+// Remove leading zeros so UPC-A (12 digits), EAN-13, and
+// GTIN-14 versions of the same barcode compare as equal.
+function normalizeBarcode(code) {
+  return String(code || "").replace(/\D/g, "").replace(/^0+/, "");
+}
+
+// Grams or milliliters in one serving, when USDA gives the
+// serving in a metric unit. Otherwise null.
+function servingInGrams(food) {
+  const size = Number(food.servingSize);
+  const unit = String(food.servingSizeUnit || "").toLowerCase();
+
+  if (!Number.isFinite(size) || size <= 0) return null;
+
+  return ["g", "grm", "ml", "mlt"].includes(unit) ? size : null;
+}
+
+// Look up a packaged food by its barcode (UPC/EAN/GTIN).
+//
+// USDA branded foods store the barcode in gtinUpc and
+// nutrient values per 100 g. Per-serving values are
+// calculated from the serving size when it is metric.
+//
+// Returns one product, or null when no product matches.
+async function lookupBarcode(code) {
+  const digits = String(code || "").replace(/\D/g, "");
+
+  if (digits.length < 8 || digits.length > 14) {
+    throw new Error("Barcodes must have 8 to 14 digits.");
+  }
+
+  const apiKey = process.env.USDA_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("USDA_API_KEY is missing from backend/.env");
+  }
+
+  const params = new URLSearchParams({
+    api_key: apiKey,
+    query: digits,
+    dataType: "Branded",
+    pageSize: "10",
+  });
+
+  const response = await fetch(`${USDA_SEARCH_URL}?${params}`);
+
+  if (!response.ok) {
+    throw new Error(`USDA returned status ${response.status}`);
+  }
+
+  const data = await response.json();
+  const wanted = normalizeBarcode(digits);
+
+  // Only accept an exact barcode match. A text search can
+  // return unrelated products that mention the digits.
+  const food = (data.foods || []).find(
+    (item) => normalizeBarcode(item.gtinUpc) === wanted
+  );
+
+  if (!food) return null;
+
+  const per100g = {
+    calories: findUsdaNutrient(food, 1008, "Energy"),
+    protein: findUsdaNutrient(food, 1003, "Protein"),
+    carbs: findUsdaNutrient(food, 1005, "Carbohydrate, by difference"),
+    fat: findUsdaNutrient(food, 1004, "Total lipid (fat)"),
+  };
+
+  const grams = servingInGrams(food);
+
+  const perServing = grams
+    ? Object.fromEntries(
+        Object.entries(per100g).map(([key, value]) => [
+          key,
+          value === null ? null : toNumber((value * grams) / 100),
+        ])
+      )
+    : null;
+
+  return {
+    barcode: food.gtinUpc,
+    name: food.description,
+    brand: food.brandName || food.brandOwner || "",
+    category: food.brandedFoodCategory || "",
+    servingSize: grams,
+    servingUnit: food.servingSizeUnit || "",
+    householdServing: food.householdServingFullText || "",
+    per100g,
+    perServing,
+  };
+}
+
+// ===========================================================
+// USDA CONNECTION CHECK
+// ===========================================================
+
+// Make one tiny USDA request to confirm the API key works.
+//
+// Returns:
+// { connected, keyConfigured, message, latencyMs, checkedAt }
+//
+// Never throws, so the frontend always gets a clear answer.
+async function checkUsdaConnection() {
+  const checkedAt = new Date().toISOString();
+  const apiKey = process.env.USDA_API_KEY;
+
+  if (!apiKey) {
+    return {
+      connected: false,
+      keyConfigured: false,
+      message: "USDA_API_KEY is missing from backend/.env. Add it and restart the backend.",
+      latencyMs: null,
+      checkedAt,
+    };
+  }
+
+  const params = new URLSearchParams({
+    api_key: apiKey,
+    query: "apple",
+    pageSize: "1",
+    dataType: "Foundation",
+  });
+
+  const started = Date.now();
+
+  try {
+    const response = await fetch(`${USDA_SEARCH_URL}?${params}`, {
+      signal: AbortSignal.timeout(8000),
+    });
+
+    const latencyMs = Date.now() - started;
+
+    if (response.ok) {
+      return {
+        connected: true,
+        keyConfigured: true,
+        message: "Connected to USDA FoodData Central.",
+        latencyMs,
+        checkedAt,
+      };
+    }
+
+    // 403 means USDA rejected the key itself.
+    const message =
+      response.status === 403
+        ? "USDA rejected the API key. Check USDA_API_KEY in backend/.env and restart the backend."
+        : response.status === 429
+          ? "USDA rate limit reached. Wait an hour and try again."
+          : `USDA returned status ${response.status}.`;
+
+    return { connected: false, keyConfigured: true, message, latencyMs, checkedAt };
+
+  } catch (error) {
+    return {
+      connected: false,
+      keyConfigured: true,
+      message: `Could not reach USDA (${error.cause?.code || error.name}). Check the internet connection.`,
+      latencyMs: null,
+      checkedAt,
+    };
+  }
+}
+
 module.exports = {
-  lookupFood
+  lookupFood,
+  lookupBarcode,
+  checkUsdaConnection,
 };

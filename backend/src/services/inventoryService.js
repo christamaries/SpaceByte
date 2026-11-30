@@ -399,7 +399,11 @@ async function addFoodItem(food) {
 
     // Save the expiration date.
     // If no expiration date is supplied, save null.
-    expirationDate: food.expirationDate || null,
+    // AUTOMATED: when no date is supplied but the shelf life
+    // is known, calculate it as today + shelf life.
+    expirationDate:
+      food.expirationDate ||
+      expirationFromShelfLife(food.shelfLife),
 
 
     // ----------------------------------------
@@ -422,6 +426,23 @@ async function addFoodItem(food) {
     //
     // If it is not an array, save an empty array.
     allergens: Array.isArray(food.allergens) ? food.allergens : [],
+
+    // Where the item came from, for example "Manual entry",
+    // "OCR capture", or a partner agency catalog such as "ESA".
+    source: food.source ? String(food.source).trim() : "",
+
+    // Package barcode (digits only), when known. Lets the
+    // barcode lookup find foods that are not in USDA, such
+    // as ISS menu items, after they are entered once.
+    barcode: food.barcode ? String(food.barcode).replace(/\D/g, "").slice(0, 14) : "",
+
+    // Sodium per serving in milligrams, when known (for example
+    // from the ISS Standard Menu). Used by the hypertension rule.
+    sodium:
+      food.sodium !== "" && food.sodium !== undefined && food.sodium !== null &&
+      Number.isFinite(Number(food.sodium))
+        ? Number(food.sodium)
+        : null,
   };
 
 
@@ -436,6 +457,39 @@ async function addFoodItem(food) {
   // The spread operator (...fields) adds all normalized
   // food information to the new document.
   //
+  // ----------------------------------------
+  // AUTOMATED: MERGE WITH MATCHING STOCK
+  // ----------------------------------------
+
+  // If the same food with the same expiration date is
+  // already in inventory, add to its quantity instead of
+  // creating a duplicate row. Different expiration dates
+  // stay separate so expiry alerts remain accurate.
+  //
+  // Callers can send mergeDuplicates: false to always
+  // create a new record.
+  if (food.mergeDuplicates !== false) {
+    const existing = await findMatchingItem(fields);
+
+    if (existing) {
+      const existingQuantity = Number(existing.quantity) || 0;
+
+      // increment() is atomic, so two saves at the same
+      // moment cannot overwrite each other.
+      await db.collection("inventory").doc(existing.id).update({
+        quantity: admin.firestore.FieldValue.increment(fields.quantity),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+
+      return {
+        ...existing,
+        quantity: existingQuantity + fields.quantity,
+        merged: true,
+      };
+    }
+  }
+
+
   // createdAt records when the item was saved.
   // serverTimestamp() uses the Firestore server's time.
   
@@ -457,7 +511,66 @@ async function addFoodItem(food) {
   return {
     id: docRef.id,
     ...fields,
+    merged: false,
   };
+}
+
+
+// ==========================================
+//      AUTOMATED ENTRY HELPERS
+// ==========================================
+
+// Return today + shelfLife days as YYYY-MM-DD,
+// or null when the shelf life is missing or invalid.
+function expirationFromShelfLife(shelfLife) {
+  if (shelfLife === "" || shelfLife === null || shelfLife === undefined) {
+    return null;
+  }
+
+  const days = Number(shelfLife);
+
+  if (!Number.isFinite(days) || days <= 0) {
+    return null;
+  }
+
+  const date = new Date();
+  date.setDate(date.getDate() + Math.round(days));
+
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+
+// Compare names without case, extra spaces, or punctuation,
+// so "Beef  Brisket" and "beef brisket." match.
+function normalizeName(name) {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+
+// Find an inventory item with the same name and the same
+// expiration date (or both without one).
+//
+// Returns the matching item, or null.
+async function findMatchingItem(fields) {
+  const key = normalizeName(fields.name);
+
+  if (!key) return null;
+
+  const items = await getInventory();
+
+  return (
+    items.find(
+      (item) =>
+        normalizeName(item.name) === key &&
+        (item.expirationDate || null) === (fields.expirationDate || null)
+    ) || null
+  );
 }
 
 

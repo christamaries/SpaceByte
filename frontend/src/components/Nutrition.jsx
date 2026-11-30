@@ -51,6 +51,12 @@ import "../spacebyte-ui.css";
 const DEFAULT_TARGET = 2800;
 const WATER_TARGET = 2.5;
 
+// Card caption: "Daily target: 98 g" when a personal target
+// exists, otherwise the general description.
+function targetText(target, fallback) {
+  return Number(target) > 0 ? `Daily target: ${Math.round(target)} g` : fallback;
+}
+
 /*
 ===========================================================
  FORMAT NUMBER
@@ -242,6 +248,9 @@ export default function Nutrition({ user }) {
         // Store the calorie percentage returned by the backend.
         caloriePercentage:
           Number(result?.caloriePercentage) || 0,
+
+        // Personal protein/carb/fat targets from Crew Health.
+        targets: result?.targets || null,
       });
 
     } catch (err) {
@@ -538,8 +547,8 @@ const waterPercentage = Math.min(
               label="Protein"
               value={nutrition.protein}
               unit="g"
-              icon="🍗"
-              description="Supports muscle maintenance"
+              icon="✦"
+              description={targetText(nutrition.targets?.protein, "Supports muscle maintenance")}
             />
 
             {/* Carbohydrate total */}
@@ -547,8 +556,8 @@ const waterPercentage = Math.min(
               label="Carbohydrates"
               value={nutrition.carbs}
               unit="g"
-              icon="🍞"
-              description="A source of daily energy"
+              icon="◈"
+              description={targetText(nutrition.targets?.carbs, "A source of daily energy")}
             />
 
             {/* Fat total */}
@@ -556,15 +565,15 @@ const waterPercentage = Math.min(
               label="Fat"
               value={nutrition.fat}
               unit="g"
-              icon="🥑"
-              description="Helps support normal body functions"
+              icon="◎"
+              description={targetText(nutrition.targets?.fat, "Helps support normal body functions")}
             />
             {/* Fiber total */}
             <NutritionCard
               label="Fiber"
               value={nutrition.fiber}
               unit="g"
-              icon="🌾"
+              icon="◇"
               description="Supports digestive health"
             />
 
@@ -573,7 +582,7 @@ const waterPercentage = Math.min(
             label="Water"
             value={nutrition.water}
             unit="L"
-            icon="💧"
+            icon="≈"
             description="Supports daily hydration"
             />
           </div>
@@ -585,7 +594,7 @@ const waterPercentage = Math.min(
 <section className="sb-hydration-card">
 
   <div className="sb-hydration-header">
-    <span className="sb-nutrition-icon">💧</span>
+    <span className="sb-nutrition-icon" aria-hidden="true">≈</span>
 
     <div>
       <h2>Daily Hydration</h2>
@@ -621,7 +630,7 @@ const waterPercentage = Math.min(
   <p className="sb-hydration-remaining">
     {waterRemaining > 0
       ? `${formatNumber(waterRemaining)} L remaining to your daily goal`
-      : "Daily hydration goal reached! 🎉"}
+      : "Daily hydration goal reached!"}
   </p>
 
   <h3>Quick add water</h3>
@@ -633,7 +642,7 @@ const waterPercentage = Math.min(
       onClick={() => addWater(250)}
       disabled={addingWater || refreshing}
     >
-      <span>🥛</span>
+      <span aria-hidden="true">◔</span>
       +250 mL
     </button>
 
@@ -642,7 +651,7 @@ const waterPercentage = Math.min(
       onClick={() => addWater(500)}
       disabled={addingWater || refreshing}
     >
-      <span>💧</span>
+      <span aria-hidden="true">◑</span>
       +500 mL
     </button>
 
@@ -651,7 +660,7 @@ const waterPercentage = Math.min(
       onClick={() => addWater(1000)}
       disabled={addingWater || refreshing}
     >
-      <span>🚰</span>
+      <span aria-hidden="true">●</span>
       +1,000 mL
     </button>
 
@@ -710,7 +719,10 @@ const waterPercentage = Math.min(
               Nutrition totals are calculated from foods recorded
               as consumed. Inventory items that have not been
               logged as eaten are not included. Nutrient totals
-              depend on the serving values stored for each food.
+              depend on the serving values stored for each food.{" "}
+              {nutrition.targets?.personalized
+                ? "Your targets are calculated from your Crew Health profile."
+                : "These are the default crew targets. Add your height and weight on the Crew Health page to personalize them."}
             </p>
           </div>
         </>
