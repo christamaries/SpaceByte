@@ -35,7 +35,8 @@ import "./index.css";
 // App.jsx manages authentication, landing page navigation,
 // and access to the Crew Dashboard.
 import App from "./App.jsx";
-
+import "./i18n.js";
+import AccessibilityWidget from "./components/AccessibilityWidget.jsx";
 // -----------------------------------------------------------
 // ERROR BOUNDARY
 // -----------------------------------------------------------
@@ -105,7 +106,8 @@ createRoot(document.getElementById("root")).render(
 
       {/* Render the main SpaceByte application. */}
       <App />
-
+      {/* Global language accessibility widget. */}
+      <AccessibilityWidget />
     </ErrorBoundary>
 
   </StrictMode>

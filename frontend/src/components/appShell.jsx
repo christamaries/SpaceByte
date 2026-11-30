@@ -22,7 +22,7 @@
 //
 // Import useState to keep track of the currently selected page.
 import { Fragment, useState } from "react";
-
+import { useTranslation } from "react-i18next";
 
 // ================================================
 //              IMPORT APPLICATION PAGES
@@ -325,6 +325,8 @@ function ComingSoon({ title }) {
 //   It handles Firebase sign-out.
 export default function AppShell({ user, onSignOut }) {
 
+  const { t } = useTranslation();
+
   // The Overview page is the default screen.
   //
   // setScreen changes the selected page when a sidebar
@@ -462,7 +464,7 @@ export default function AppShell({ user, onSignOut }) {
 
           <nav
             className="sb-sidebar"
-            aria-label="Main navigation"
+            aria-label={t("mainNavigation")}
           >
 
             {/* ---------------------------------
@@ -527,7 +529,7 @@ export default function AppShell({ user, onSignOut }) {
                       onClick={() => setScreen(item.key)}
 
                       // Provide an accessible button label.
-                      aria-label={item.title}
+                      aria-label={t(item.key)} 
 
                       // Identify the currently selected page.
                       aria-current={
@@ -535,14 +537,14 @@ export default function AppShell({ user, onSignOut }) {
                       }
 
                       // Display a tooltip when hovering.
-                      title={item.title}
+                      title={t(item.key)}
                     >
 
                       {/* Display the icon associated with the item. */}
                       <SidebarIcon name={item.icon} />
 
                       {/* Display the navigation label. */}
-                      <span>{item.title}</span>
+                      <span>{t(item.key)}</span>
 
                     </button>
 
@@ -583,7 +585,7 @@ export default function AppShell({ user, onSignOut }) {
                           >
 
                             {/* Display the child page name. */}
-                            {child.title}
+                            {t(child.key)}
 
                           </button>
 
@@ -612,15 +614,15 @@ export default function AppShell({ user, onSignOut }) {
               type="button"
               className="sb-signout"
               onClick={onSignOut}
-              title="Sign out"
-              aria-label="Sign out"
+              title={t("signOut")}
+              aria-label={t("signOut")}
             >
 
               {/* Power symbol used for the sign-out button. */}
               <span aria-hidden="true">⏻</span>
 
               {/* Visible button label. */}
-              <span>Sign out</span>
+              <span>{t("signOut")}</span>
 
             </button>
 

@@ -374,6 +374,9 @@ async function addFoodItem(food) {
     // Save the fat information.
     fat: Number(food.fat) || 0,
 
+    // Save the fiber information in grams.
+    fiber: Number(food.fiber) || 0,
+
 
     // ----------------------------------------
     // LOW-STOCK SETTINGS
@@ -435,6 +438,7 @@ async function addFoodItem(food) {
   //
   // createdAt records when the item was saved.
   // serverTimestamp() uses the Firestore server's time.
+  
   const docRef = await db.collection("inventory").add({
     ...fields,
     createdAt: admin.firestore.FieldValue.serverTimestamp(),

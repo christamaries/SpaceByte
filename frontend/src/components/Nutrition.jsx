@@ -49,6 +49,7 @@ import "../spacebyte-ui.css";
 // Default daily calorie target used when the backend
 // does not return a valid calorie target.
 const DEFAULT_TARGET = 2800;
+const WATER_TARGET = 2.5;
 
 /*
 ===========================================================
@@ -76,7 +77,7 @@ function formatNumber(value) {
   // Format the number with commas and a maximum of
   // one decimal place.
   return number.toLocaleString(undefined, {
-    maximumFractionDigits: 1,
+    maximumFractionDigits: 2,
   });
 }
 
@@ -151,7 +152,10 @@ export default function Nutrition({ user }) {
 
   // Stores API errors that should be displayed to the user.
   const [error, setError] = useState("");
-
+  // Water intake states
+  const [waterAmount, setWaterAmount] = useState("");
+  const [addingWater, setAddingWater] = useState(false);
+  const [waterError, setWaterError] = useState("");
   /*
   =========================================================
    LOAD TODAY'S NUTRITION
@@ -225,6 +229,8 @@ export default function Nutrition({ user }) {
         protein: Number(result?.protein) || 0,
         carbs: Number(result?.carbs) || 0,
         fat: Number(result?.fat) || 0,
+        fiber: Number (result?.fiber) || 0,
+        water: Number(result?.water) || 0,
 
         // Use the backend calorie target when it is valid.
         // Otherwise, use the default 2,800 calorie target.
@@ -267,6 +273,66 @@ export default function Nutrition({ user }) {
   // Quietly reload when the user comes back to this tab,
   // so meals marked eaten elsewhere appear automatically.
   useRefreshOnReturn(() => loadNutrition(true));
+
+  // ==========================================
+//          RECORD WATER INTAKE
+// ==========================================
+
+const addWater = async (amount) => {
+  const milliliters = Number(amount);
+
+  if (!Number.isFinite(milliliters) || milliliters <= 0) {
+    setWaterError("Please enter a valid water amount.");
+    return;
+  }
+
+  if (!user || addingWater) return;
+
+  setAddingWater(true);
+  setWaterError("");
+
+  try {
+    const token = await user.getIdToken();
+
+    await apiRequest("/nutrition/water", token, {
+      method: "POST",
+      body: JSON.stringify({
+        amount: milliliters
+      })
+    });
+
+    setWaterAmount("");
+
+    // Reload nutrition totals from the backend.
+    await loadNutrition(true);
+
+  } catch (err) {
+    console.error("Unable to record water:", err);
+
+    setWaterError(
+      err?.message || "Unable to record water intake."
+    );
+
+  } finally {
+    setAddingWater(false);
+  }
+};
+
+// ==========================================
+//          CALCULATE HYDRATION PROGRESS
+// ==========================================
+
+const waterConsumed = nutrition?.water ?? 0;
+
+const waterRemaining = Math.max(
+  0,
+  WATER_TARGET - waterConsumed
+);
+
+const waterPercentage = Math.min(
+  100,
+  Math.round((waterConsumed / WATER_TARGET) * 100)
+);
 
   /*
   =========================================================
@@ -472,7 +538,7 @@ export default function Nutrition({ user }) {
               label="Protein"
               value={nutrition.protein}
               unit="g"
-              icon="✦"
+              icon="🍗"
               description="Supports muscle maintenance"
             />
 
@@ -481,7 +547,7 @@ export default function Nutrition({ user }) {
               label="Carbohydrates"
               value={nutrition.carbs}
               unit="g"
-              icon="◈"
+              icon="🍞"
               description="A source of daily energy"
             />
 
@@ -490,10 +556,145 @@ export default function Nutrition({ user }) {
               label="Fat"
               value={nutrition.fat}
               unit="g"
-              icon="◎"
+              icon="🥑"
               description="Helps support normal body functions"
             />
+            {/* Fiber total */}
+            <NutritionCard
+              label="Fiber"
+              value={nutrition.fiber}
+              unit="g"
+              icon="🌾"
+              description="Supports digestive health"
+            />
+
+            {/* Water total */}
+            <NutritionCard
+            label="Water"
+            value={nutrition.water}
+            unit="L"
+            icon="💧"
+            description="Supports daily hydration"
+            />
           </div>
+
+          {/* ==========================================
+              DAILY HYDRATION
+    ========================================== */}
+
+<section className="sb-hydration-card">
+
+  <div className="sb-hydration-header">
+    <span className="sb-nutrition-icon">💧</span>
+
+    <div>
+      <h2>Daily Hydration</h2>
+      <p>Track your daily water consumption.</p>
+    </div>
+  </div>
+
+  <div className="sb-hydration-summary">
+    <div className="sb-hydration-total">
+      {formatNumber(waterConsumed)} L
+
+      <span> / {WATER_TARGET} L daily goal</span>
+    </div>
+
+    <strong>{waterPercentage}%</strong>
+  </div>
+
+  {/* Hydration progress bar */}
+  <div
+    className="sb-hydration-progress"
+    role="progressbar"
+    aria-label="Daily hydration progress"
+    aria-valuemin={0}
+    aria-valuemax={100}
+    aria-valuenow={waterPercentage}
+  >
+    <div
+      className="sb-hydration-progress-fill"
+      style={{ width: `${waterPercentage}%` }}
+    />
+  </div>
+
+  <p className="sb-hydration-remaining">
+    {waterRemaining > 0
+      ? `${formatNumber(waterRemaining)} L remaining to your daily goal`
+      : "Daily hydration goal reached! 🎉"}
+  </p>
+
+  <h3>Quick add water</h3>
+
+  <div className="sb-hydration-buttons">
+
+    <button
+      type="button"
+      onClick={() => addWater(250)}
+      disabled={addingWater || refreshing}
+    >
+      <span>🥛</span>
+      +250 mL
+    </button>
+
+    <button
+      type="button"
+      onClick={() => addWater(500)}
+      disabled={addingWater || refreshing}
+    >
+      <span>💧</span>
+      +500 mL
+    </button>
+
+    <button
+      type="button"
+      onClick={() => addWater(1000)}
+      disabled={addingWater || refreshing}
+    >
+      <span>🚰</span>
+      +1,000 mL
+    </button>
+
+  </div>
+
+  {/* Custom water amount */}
+  <label htmlFor="waterAmount">
+    Custom amount (mL)
+  </label>
+
+  <div className="sb-hydration-custom">
+
+    <input
+      id="waterAmount"
+      type="number"
+      min="1"
+      placeholder="Enter amount"
+      value={waterAmount}
+      onChange={(e) => setWaterAmount(e.target.value)}
+    />
+
+    <button
+      type="button"
+      onClick={() => addWater(waterAmount)}
+      disabled={
+        addingWater ||
+        refreshing ||
+        !Number.isFinite(Number(waterAmount)) ||
+        Number(waterAmount) <= 0
+      }
+    >
+      {addingWater ? "Saving..." : "Add water"}
+    </button>
+
+  </div>
+
+  {waterError && (
+    <p className="sb-hydration-error" role="alert">
+      {waterError}
+    </p>
+  )}
+
+</section>
 
           {/* ============================================
               NUTRITION INFORMATION NOTE
