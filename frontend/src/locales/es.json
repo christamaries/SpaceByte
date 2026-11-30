@@ -33,6 +33,8 @@
     "protein": "Proteínas",
     "carbs": "Carbohidratos",
     "vitaminD": "Vitamina D",
+    "fat": "Grasa",
+    "fiber": "Fibra",
     "water": "Agua",
 
       "missionDay": "Día de misión",
@@ -457,11 +459,11 @@
     "partialError_other": "{{count}} artículos se agregaron antes del error; el resto sigue en su solicitud."
   },
   "usdaStatus": {
-    "checking": "Comprobando USDA...",
-    "connected": "USDA conectado",
-    "notConnected": "USDA no conectado",
+    "checking": "Comprobando {{name}}...",
+    "connected": "{{name}} conectado",
+    "notConnected": "{{name}} no conectado",
     "recheck": "Comprobar de nuevo",
-    "recheckLabel": "Comprobar de nuevo la conexión con USDA"
+    "recheckLabel": "Comprobar de nuevo la conexión con {{name}}"
   },
   "autoEntry": {
     "title": "Entrada automática",
@@ -477,11 +479,13 @@
     "foodPlaceholder": "p. ej. cóctel de camarones, puntas de res, arroz integral",
     "search": "Buscar",
     "use": "Usar",
+    "perServing": "por porción",
     "per100g": "por 100 g",
     "sources": {
       "iss": "ISS estándar",
       "saved": "Guardado",
-      "usda": "USDA"
+      "usda": "USDA",
+      "fatsecret": "FatSecret"
     },
     "barcodeTooShort": "Ingrese al menos 8 dígitos de debajo del código de barras.",
     "lookingUp": "Buscando el código de barras {{code}}...",

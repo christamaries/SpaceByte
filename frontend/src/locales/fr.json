@@ -33,6 +33,8 @@
     "protein": "Protéines",
     "carbs": "Glucides",
     "vitaminD": "Vitamine D",
+    "fat": "Lipides",
+    "fiber": "Fibres",
     "water": "Eau",
 
       "missionDay": "Jour de mission",
@@ -457,11 +459,11 @@
     "partialError_other": "{{count}} articles ont été ajoutés avant l'erreur ; les autres restent dans votre demande."
   },
   "usdaStatus": {
-    "checking": "Vérification de l'USDA...",
-    "connected": "USDA connecté",
-    "notConnected": "USDA non connecté",
+    "checking": "Vérification de {{name}}...",
+    "connected": "{{name}} connecté",
+    "notConnected": "{{name}} non connecté",
     "recheck": "Vérifier à nouveau",
-    "recheckLabel": "Vérifier à nouveau la connexion à l'USDA"
+    "recheckLabel": "Vérifier à nouveau la connexion à {{name}}"
   },
   "autoEntry": {
     "title": "Saisie automatique",
@@ -477,11 +479,13 @@
     "foodPlaceholder": "ex. cocktail de crevettes, bœuf, riz complet",
     "search": "Rechercher",
     "use": "Utiliser",
+    "perServing": "par portion",
     "per100g": "pour 100 g",
     "sources": {
       "iss": "ISS standard",
       "saved": "Enregistré",
-      "usda": "USDA"
+      "usda": "USDA",
+      "fatsecret": "FatSecret"
     },
     "barcodeTooShort": "Saisissez au moins 8 chiffres figurant sous le code-barres.",
     "lookingUp": "Recherche du code-barres {{code}}...",

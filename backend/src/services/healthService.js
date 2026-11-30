@@ -46,7 +46,11 @@ const DEFAULT_TARGETS = {
   protein: 120,
   carbs: 350,
   fat: 90,
+  fiber: 39,
 };
+
+// Fiber: 14 g per 1,000 kcal (US Dietary Guidelines).
+const FIBER_G_PER_1000_KCAL = 14;
 
 // Number of crew seats. Matches CREW.size in the frontend
 // spacebyteConfig.js. Seats without a profile use DEFAULT_TARGETS.
@@ -297,6 +301,7 @@ function calculateTargets(profile = {}) {
     protein,
     carbs,
     fat: Math.round(fatKcal / 9),
+    fiber: Math.round((calories / 1000) * FIBER_G_PER_1000_KCAL),
     bmr: Math.round(bmr),
     activity,
     sodiumLimit: rules.sodiumLimit,
@@ -518,6 +523,7 @@ async function getCrewTargets() {
     protein: sum("protein"),
     carbs: sum("carbs"),
     fat: sum("fat"),
+    fiber: sum("fiber"),
   };
 }
 

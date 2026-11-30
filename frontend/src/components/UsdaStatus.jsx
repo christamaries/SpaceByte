@@ -1,16 +1,21 @@
 /*
 ===========================================================
- SPACEBYTE - USDA CONNECTION STATUS
+ SPACEBYTE - FOOD DATABASE CONNECTION STATUS
  File: frontend/src/components/UsdaStatus.jsx
 
  PURPOSE:
- Shows whether the backend can reach USDA FoodData Central
- with the API key in backend/.env. Used on the Inventory
- page (Automatic Entry) and the OCR Capture page.
+ Shows whether the backend can reach a food database with
+ the keys in backend/.env. Used on the Inventory page
+ (Automatic Entry) and the OCR Capture page.
+
+ provider  "usda" (default) or "fatsecret"
 
  GREEN  "USDA connected"     - lookups will work.
- RED    "USDA not connected" - hover or read the message
-                               for the reason and the fix.
+ RED    "USDA not connected" - read the message for the
+                               reason and the fix.
+
+ FatSecret also reports when this network's IP address is
+ not on the account's allowed list.
 ===========================================================
 */
 
@@ -20,24 +25,31 @@ import { RefreshCw } from "lucide-react";
 
 import { useTranslation } from "react-i18next";
 
-import { checkUsdaStatus } from "../services/foodLookup";
+import { checkProviderStatus } from "../services/foodLookup";
+
+const PROVIDER_NAMES = {
+  usda: "USDA",
+  fatsecret: "FatSecret",
+};
 
 
-export default function UsdaStatus({ onChange }) {
+export default function UsdaStatus({ provider = "usda", onChange }) {
   const { t } = useTranslation();
   const [status, setStatus] = useState(null);
   const [checking, setChecking] = useState(true);
 
+  const name = PROVIDER_NAMES[provider];
+
   const check = useCallback(async () => {
     setChecking(true);
 
-    const result = await checkUsdaStatus();
+    const result = await checkProviderStatus(provider);
 
     setStatus(result);
     setChecking(false);
 
     if (onChange) onChange(result);
-  }, [onChange]);
+  }, [provider, onChange]);
 
   // Check once when the page opens.
   useEffect(() => {
@@ -48,10 +60,10 @@ export default function UsdaStatus({ onChange }) {
 
   const label =
     state === "checking"
-      ? t("usdaStatus.checking")
+      ? t("usdaStatus.checking", { name })
       : state === "ok"
-        ? t("usdaStatus.connected")
-        : t("usdaStatus.notConnected");
+        ? t("usdaStatus.connected", { name })
+        : t("usdaStatus.notConnected", { name });
 
   return (
     <div className={`sb-usda-status ${state}`} role="status">
@@ -73,7 +85,7 @@ export default function UsdaStatus({ onChange }) {
         className="sb-usda-recheck"
         onClick={check}
         disabled={checking}
-        aria-label={t("usdaStatus.recheckLabel")}
+        aria-label={t("usdaStatus.recheckLabel", { name })}
         title={t("usdaStatus.recheck")}
       >
         <RefreshCw size={14} className={checking ? "animate-spin" : ""} />

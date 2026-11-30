@@ -1390,22 +1390,32 @@ export default function Inventory({ user }) {
 
           {/* Filter by the same labels shown in the
               Status column's badges. */}
-          <option value="All">
-            {t("inventoryPage.allStatuses")}
-          </option>
+          <label className="sb-inventory-field">
+            <span>{t("inventoryPage.status")}</span>
+            <select
+              value={filterStatus}
+              onChange={(event) =>
+                setFilterStatus(event.target.value)
+              }
+            >
+              <option value="All">
+                {t("inventoryPage.allStatuses")}
+              </option>
 
-          {[
-            "In Stock",
-            "Low Stock",
-            "Fresh",
-            "Expiring Soon",
-            "Expired",
-            "No expiration date"
-          ].map((status) => (
-            <option key={status} value={status}>
-              {t(`inventoryPage.statuses.${status}`)}
-            </option>
-          ))}
+              {[
+                "In Stock",
+                "Low Stock",
+                "Fresh",
+                "Expiring Soon",
+                "Expired",
+                "No expiration date"
+              ].map((status) => (
+                <option key={status} value={status}>
+                  {t(`inventoryPage.statuses.${status}`)}
+                </option>
+              ))}
+            </select>
+          </label>
 
           {/* Sort records by expiration date or item name. */}
           <label className="sb-inventory-field">

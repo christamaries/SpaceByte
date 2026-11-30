@@ -33,6 +33,8 @@
     "protein": "Protein",
     "carbs": "Carbs",
     "vitaminD": "Vitamin D",
+    "fat": "Fat",
+    "fiber": "Fiber",
     "water": "Water",
 
       "missionDay": "Mission day",
@@ -458,11 +460,11 @@
     "partialError_other": "{{count}} items were added before the error; the rest are still in your request."
   },
   "usdaStatus": {
-    "checking": "Checking USDA...",
-    "connected": "USDA connected",
-    "notConnected": "USDA not connected",
+    "checking": "Checking {{name}}...",
+    "connected": "{{name}} connected",
+    "notConnected": "{{name}} not connected",
     "recheck": "Check again",
-    "recheckLabel": "Check USDA connection again"
+    "recheckLabel": "Check the {{name}} connection again"
   },
   "autoEntry": {
     "title": "Automatic Entry",
@@ -478,11 +480,13 @@
     "foodPlaceholder": "e.g. shrimp cocktail, beef tips, brown rice",
     "search": "Search",
     "use": "Use",
+    "perServing": "per serving",
     "per100g": "per 100 g",
     "sources": {
       "iss": "ISS Standard",
       "saved": "Saved",
-      "usda": "USDA"
+      "usda": "USDA",
+      "fatsecret": "FatSecret"
     },
     "barcodeTooShort": "Enter at least 8 digits from under the barcode.",
     "lookingUp": "Looking up barcode {{code}}...",

@@ -1227,8 +1227,65 @@ async function checkUsdaConnection() {
   }
 }
 
+// ===========================================================
+// FATSECRET CONNECTION CHECK
+// ===========================================================
+
+// Tests the keys and this network with a one-result search.
+// FatSecret only accepts requests from IP addresses added
+// to the account, so a blocked network is reported
+// separately from wrong keys.
+async function checkFatSecretConnection() {
+  const checkedAt = new Date().toISOString();
+
+  if (!process.env.FATSECRET_CLIENT_ID || !process.env.FATSECRET_CLIENT_SECRET) {
+    return {
+      connected: false,
+      keyConfigured: false,
+      message:
+        "FATSECRET_CLIENT_ID and FATSECRET_CLIENT_SECRET are missing from backend/.env. Searches use USDA only.",
+      latencyMs: null,
+      checkedAt,
+    };
+  }
+
+  const started = Date.now();
+
+  try {
+    await fatSecretRequest({
+      method: "foods.search",
+      search_expression: "apple",
+      max_results: "1",
+    });
+
+    return {
+      connected: true,
+      keyConfigured: true,
+      message: "Connected to FatSecret.",
+      latencyMs: Date.now() - started,
+      checkedAt,
+    };
+
+  } catch (error) {
+    const text = String(error.message || "");
+    const ip = text.match(/invalid ip address[^']*'([^']+)'/i);
+
+    const message = ip
+      ? `This network (${ip[1]}) is not on the FatSecret allowed list. Add it under API keys > IP restrictions. Searches use USDA meanwhile.`
+      : /token request failed/i.test(text)
+        ? "FatSecret rejected the keys. Check FATSECRET_CLIENT_ID and FATSECRET_CLIENT_SECRET in backend/.env."
+        : error.cause?.code
+          ? `Could not reach FatSecret (${error.cause.code}). Check the internet connection.`
+          : `FatSecret error: ${text}`;
+
+    return { connected: false, keyConfigured: true, message, latencyMs: null, checkedAt };
+  }
+}
+
+
 module.exports = {
   lookupFood,
   lookupBarcode,
   checkUsdaConnection,
+  checkFatSecretConnection,
 };

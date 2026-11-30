@@ -40,6 +40,7 @@
 // This controller handles the HTTP request and response.
 const {
   getTodayNutrition: calculateTodayNutrition,
+  getTodayWaterLogs,
 } = require("../services/nutritionService");
 
 
@@ -406,6 +407,53 @@ exports.logWater = async (req, res) => {
 
     return res.status(500).json({
       error: "Unable to record water intake."
+    });
+  }
+};
+
+// GET /nutrition/water/today
+// Today's water entries, so each one can be removed.
+exports.getTodayWater = async (req, res) => {
+  try {
+    const logs = await getTodayWaterLogs(req.user.uid);
+
+    return res.status(200).json({ logs });
+
+  } catch (error) {
+    console.error("Error loading water entries:", error);
+
+    return res.status(500).json({
+      error: "Unable to load today's water entries."
+    });
+  }
+};
+
+// DELETE /nutrition/water/:id
+// Remove one water entry. Only the person who logged it
+// can remove it.
+exports.deleteWater = async (req, res) => {
+  try {
+    const ref = db.collection("waterLogs").doc(req.params.id);
+    const doc = await ref.get();
+
+    if (!doc.exists || doc.data().userId !== req.user.uid) {
+      return res.status(404).json({
+        error: "Water entry not found."
+      });
+    }
+
+    await ref.delete();
+
+    return res.status(200).json({
+      message: "Water entry removed.",
+      id: req.params.id
+    });
+
+  } catch (error) {
+    console.error("Error removing water entry:", error);
+
+    return res.status(500).json({
+      error: "Unable to remove the water entry."
     });
   }
 };

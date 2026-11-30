@@ -86,7 +86,22 @@ const SOURCE_TAGS = {
   iss: "ISS Standard",
   saved: "Saved",
   usda: "USDA",
+  fatsecret: "FatSecret",
 };
+
+const DATABASE_SOURCES = ["usda", "fatsecret"];
+
+// Database nutrition is per 100 g when available,
+// otherwise per serving (e.g. drinks measured in ml).
+function databaseNutrition(match) {
+  const per100g = match.per100g || {};
+
+  if (Object.values(per100g).some((value) => value !== null && value !== undefined)) {
+    return { values: per100g, per100g: true };
+  }
+
+  return { values: match.servingNutrition || {}, per100g: false };
+}
 
 // Turn a nutrition object into form strings.
 function nutritionFields(nutrition = {}) {
@@ -264,7 +279,11 @@ export default function AutoEntry({ onFill, disabled = false }) {
       const results = [
         ...iss.map((item) => ({ ...item, sourceKey: "iss" })),
         ...saved.map((item) => ({ ...item, sourceKey: "saved" })),
-        ...usda.map((item) => ({ ...item, sourceKey: "usda" })),
+        // USDA and FatSecret results arrive together.
+        ...usda.map((item) => ({
+          ...item,
+          sourceKey: item.provider === "FatSecret" ? "fatsecret" : "usda",
+        })),
       ];
 
       if (results.length === 0) {
@@ -287,15 +306,22 @@ export default function AutoEntry({ onFill, disabled = false }) {
 
   // Fill the form from a chosen result.
   function chooseMatch(match) {
-    if (match.sourceKey === "usda") {
-      // USDA values are per 100 g, so the weight is 100 g.
+    if (DATABASE_SOURCES.includes(match.sourceKey)) {
+      const nutrition = databaseNutrition(match);
+      const serving = match.serving || {};
+
+      // Per 100 g values use a 100 g weight; per-serving
+      // values use the serving size when it is known.
       fill({
         name: toTitleCase(match.name),
-        weight: "100",
-        weightUnit: "g",
+        ...(nutrition.per100g
+          ? { weight: "100", weightUnit: "g" }
+          : serving.size
+            ? { weight: String(serving.size), weightUnit: serving.unit || "g" }
+            : {}),
         type: typeFromCategory("", match.name),
-        ...nutritionFields(match.per100g),
-        source: "USDA",
+        ...nutritionFields(nutrition.values),
+        source: SOURCE_TAGS[match.sourceKey],
       });
     } else {
       // ISS menu and saved foods are per serving, with a
@@ -344,7 +370,10 @@ export default function AutoEntry({ onFill, disabled = false }) {
           </p>
         </div>
 
-        <UsdaStatus />
+        <div className="sb-status-stack">
+          <UsdaStatus />
+          <UsdaStatus provider="fatsecret" />
+        </div>
       </div>
 
       <div className="sb-pills sb-auto-entry-tabs" role="tablist" aria-label={t("autoEntry.method")}>
@@ -449,22 +478,26 @@ export default function AutoEntry({ onFill, disabled = false }) {
           {matches.length > 0 && (
             <ul className="sb-auto-entry-matches">
               {matches.map((match, index) => {
-                const isUsda = match.sourceKey === "usda";
-                const nutrition = isUsda ? match.per100g : match.perServing;
+                const isDatabase = DATABASE_SOURCES.includes(match.sourceKey);
+                const database = isDatabase ? databaseNutrition(match) : null;
+                const nutrition = isDatabase ? database.values : match.perServing;
 
                 return (
                   <li key={`${match.sourceKey}-${match.name}-${index}`}>
                     <div>
                       <strong>
-                        {isUsda ? toTitleCase(match.name) : match.name}
+                        {isDatabase ? toTitleCase(match.name) : match.name}
                         <span className={`sb-source-tag ${match.sourceKey}`}>
                           {t(`autoEntry.sources.${match.sourceKey}`)}
                         </span>
                       </strong>
                       <small>
+                        {match.brand ? `${match.brand} · ` : ""}
                         {nutrition?.calories ?? "—"} kcal · P {nutrition?.protein ?? "—"} g ·
                         C {nutrition?.carbs ?? "—"} g · F {nutrition?.fat ?? "—"} g
-                        {isUsda ? ` (${t("autoEntry.per100g")})` : ""}
+                        {isDatabase
+                          ? ` (${t(database.per100g ? "autoEntry.per100g" : "autoEntry.perServing")})`
+                          : ""}
                       </small>
                     </div>
 

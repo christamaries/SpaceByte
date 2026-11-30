@@ -83,6 +83,12 @@ export const TARGETS = {
   // Daily fat target in grams.
   // Placeholder value that can be adjusted.
   fat: 90,
+
+  // Daily fiber target in grams (14 g per 1,000 kcal).
+  fiber: 39,
+
+  // Daily water target in liters (same as the Nutrition page).
+  water: 2.5,
 };
 
 

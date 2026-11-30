@@ -44,15 +44,25 @@ async function authHeaders() {
 }
 
 // ===========================================================
-// CHECK THE USDA CONNECTION
+// CHECK THE USDA AND FATSECRET CONNECTIONS
 // ===========================================================
 
 // Returns { connected, message, latencyMs, checkedAt }.
 // connected is false (with a message) when the backend is
-// down, the key is missing or wrong, or USDA is unreachable.
-export async function checkUsdaStatus() {
+// down, the keys are missing or wrong, the database is
+// unreachable, or (FatSecret) this network is not allowed.
+const STATUS_PATHS = {
+  usda: "/food-lookup/status",
+  fatsecret: "/food-lookup/status/fatsecret",
+};
+
+export function checkUsdaStatus() {
+  return checkProviderStatus("usda");
+}
+
+export async function checkProviderStatus(provider) {
   try {
-    const response = await fetch(`${API_BASE_URL}/food-lookup/status`, {
+    const response = await fetch(`${API_BASE_URL}${STATUS_PATHS[provider]}`, {
       headers: await authHeaders(),
     });
 

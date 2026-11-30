@@ -20,6 +20,7 @@ const {
   lookupFood,
   lookupBarcode,
   checkUsdaConnection,
+  checkFatSecretConnection,
 } = require("../services/foodLookupService");
 const {
   searchIssMenu,
@@ -41,6 +42,15 @@ router.use(verifyToken);
 
 router.get("/status", async (req, res) => {
   res.status(200).json(await checkUsdaConnection());
+});
+
+// GET /food-lookup/status/fatsecret
+//
+// Same shape as /status, for FatSecret. Also reports when
+// this network's IP address is not on the allowed list.
+
+router.get("/status/fatsecret", async (req, res) => {
+  res.status(200).json(await checkFatSecretConnection());
 });
 
 // GET /food-lookup/iss-menu
@@ -127,7 +137,9 @@ router.get("/barcode/:code", async (req, res) => {
     const isInputError = /8 to 14 digits/.test(error.message);
 
     res.status(isInputError ? 400 : 500).json({
-      error: isInputError ? error.message : "Unable to look up barcode.",
+      error: isInputError
+        ? error.message
+        : `Unable to look up barcode: ${error.cause?.code || error.message}`,
       details: error.message
     });
   }

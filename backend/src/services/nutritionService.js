@@ -346,6 +346,31 @@ async function getTodayNutrition(userId) {
 // ==========================================
 
 // Allow other backend files to calculate today's nutrition.
+// Today's water entries for one user, newest first:
+// [{ id, amount (mL), consumedAt (ISO) }].
+async function getTodayWaterLogs(userId) {
+  const startOfToday = getStartOfToday();
+  const startOfTomorrow = new Date(startOfToday);
+  startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
+
+  const snapshot = await db
+    .collection("waterLogs")
+    .where("userId", "==", userId)
+    .get();
+
+  return snapshot.docs
+    .map((doc) => ({ id: doc.id, ...doc.data() }))
+    .map((log) => ({ ...log, date: toDate(log.consumedAt) }))
+    .filter((log) => log.date && log.date >= startOfToday && log.date < startOfTomorrow)
+    .sort((a, b) => b.date - a.date)
+    .map((log) => ({
+      id: log.id,
+      amount: Number(log.amount) || 0,
+      consumedAt: log.date.toISOString(),
+    }));
+}
+
 module.exports = {
   getTodayNutrition,
+  getTodayWaterLogs,
 };

@@ -35,6 +35,8 @@
 // useCallback: Keeps the API loading function stable.
 import { useCallback, useEffect, useState } from "react";
 
+import { Trash2, Loader2 } from "lucide-react";
+
 // Import the shared API helper used to communicate with
 // the authenticated SpaceByte backend.
 import { apiRequest } from "../api";
@@ -162,6 +164,23 @@ export default function Nutrition({ user }) {
   const [waterAmount, setWaterAmount] = useState("");
   const [addingWater, setAddingWater] = useState(false);
   const [waterError, setWaterError] = useState("");
+
+  // Today's water entries, each removable like a food item.
+  const [waterLogs, setWaterLogs] = useState([]);
+  const [pendingWater, setPendingWater] = useState(null);
+  const [removingWaterId, setRemovingWaterId] = useState(null);
+
+  // Close the remove dialog with Escape.
+  useEffect(() => {
+    if (!pendingWater) return undefined;
+
+    function handleKeyDown(event) {
+      if (event.key === "Escape") setPendingWater(null);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [pendingWater]);
   /*
   =========================================================
    LOAD TODAY'S NUTRITION
@@ -253,6 +272,15 @@ export default function Nutrition({ user }) {
         targets: result?.targets || null,
       });
 
+      // Today's water entries (a failure here should not
+      // hide the nutrition totals).
+      try {
+        const water = await apiRequest("/nutrition/water/today", token);
+        setWaterLogs(Array.isArray(water?.logs) ? water.logs : []);
+      } catch (waterErr) {
+        console.error("Unable to load water entries:", waterErr);
+      }
+
     } catch (err) {
       // Log the original error to help with debugging.
       console.error("Unable to load nutrition:", err);
@@ -324,6 +352,33 @@ const addWater = async (amount) => {
 
   } finally {
     setAddingWater(false);
+  }
+};
+
+// ==========================================
+//          REMOVE A WATER ENTRY
+// ==========================================
+
+const removeWater = async (entry) => {
+  setPendingWater(null);
+  setWaterError("");
+  setRemovingWaterId(entry.id);
+
+  try {
+    const token = await user.getIdToken();
+
+    await apiRequest(`/nutrition/water/${encodeURIComponent(entry.id)}`, token, {
+      method: "DELETE"
+    });
+
+    await loadNutrition(true);
+
+  } catch (err) {
+    console.error("Unable to remove water:", err);
+    setWaterError(err?.message || "Unable to remove the water entry.");
+
+  } finally {
+    setRemovingWaterId(null);
   }
 };
 
@@ -574,7 +629,7 @@ const waterPercentage = Math.min(
               value={nutrition.fiber}
               unit="g"
               icon="◇"
-              description="Supports digestive health"
+              description={targetText(nutrition.targets?.fiber, "Supports digestive health")}
             />
 
             {/* Water total */}
@@ -583,7 +638,7 @@ const waterPercentage = Math.min(
             value={nutrition.water}
             unit="L"
             icon="≈"
-            description="Supports daily hydration"
+            description={`Daily target: ${WATER_TARGET} L`}
             />
           </div>
 
@@ -703,7 +758,88 @@ const waterPercentage = Math.min(
     </p>
   )}
 
+  {/* Today's water entries */}
+  {waterLogs.length > 0 && (
+    <>
+      <h3>Today's water</h3>
+
+      <ul className="sb-water-log">
+        {waterLogs.map((entry) => (
+          <li key={entry.id}>
+            <span>
+              <strong>{formatNumber(entry.amount)} mL</strong>
+              <small>
+                {new Date(entry.consumedAt).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit"
+                })}
+              </small>
+            </span>
+
+            <button
+              type="button"
+              className="sb-inventory-remove"
+              onClick={() => setPendingWater(entry)}
+              disabled={removingWaterId === entry.id}
+              aria-label={`Remove ${formatNumber(entry.amount)} mL of water`}
+            >
+              {removingWaterId === entry.id ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <Trash2 size={15} />
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+
 </section>
+
+{/* Remove confirmation, same as removing an inventory item.
+    Clicking the background or pressing Escape cancels. */}
+{pendingWater && (
+  <div className="sb-modal-backdrop" onClick={() => setPendingWater(null)}>
+    <div
+      className="sb-modal"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="remove-water-title"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <span className="sb-modal-icon" aria-hidden="true">
+        <Trash2 size={22} />
+      </span>
+
+      <h2 id="remove-water-title">Remove water entry?</h2>
+
+      <p>
+        <strong>{formatNumber(pendingWater.amount)} mL</strong> will be
+        removed from today's water total. This can't be undone.
+      </p>
+
+      <div className="sb-modal-actions">
+        <button
+          type="button"
+          className="sb-inventory-refresh"
+          onClick={() => setPendingWater(null)}
+          autoFocus
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          className="sb-modal-danger"
+          onClick={() => removeWater(pendingWater)}
+        >
+          Remove
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
           {/* ============================================
               NUTRITION INFORMATION NOTE

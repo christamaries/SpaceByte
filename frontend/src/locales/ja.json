@@ -33,6 +33,8 @@
     "protein": "タンパク質",
     "carbs": "炭水化物",
     "vitaminD": "ビタミンD",
+    "fat": "脂質",
+    "fiber": "食物繊維",
     "water": "水分",
 
       "missionDay": "ミッション日数",
@@ -447,11 +449,11 @@
     "partialError_other": "エラーの前に {{count}} 品目が追加されました。残りはリクエストに残っています。"
   },
   "usdaStatus": {
-    "checking": "USDAを確認中...",
-    "connected": "USDA接続済み",
-    "notConnected": "USDA未接続",
+    "checking": "{{name}}を確認中...",
+    "connected": "{{name}}接続済み",
+    "notConnected": "{{name}}未接続",
     "recheck": "再確認",
-    "recheckLabel": "USDAへの接続を再確認"
+    "recheckLabel": "{{name}}への接続を再確認"
   },
   "autoEntry": {
     "title": "自動入力",
@@ -467,11 +469,13 @@
     "foodPlaceholder": "例：シュリンプカクテル、ビーフ、玄米",
     "search": "検索",
     "use": "使用",
+    "perServing": "1食あたり",
     "per100g": "100 gあたり",
     "sources": {
       "iss": "ISS標準",
       "saved": "保存済み",
-      "usda": "USDA"
+      "usda": "USDA",
+      "fatsecret": "FatSecret"
     },
     "barcodeTooShort": "バーコードの下の数字を8桁以上入力してください。",
     "lookingUp": "バーコード {{code}} を検索中...",

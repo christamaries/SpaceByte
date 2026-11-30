@@ -536,32 +536,34 @@ function createFoodResult(name, values = {}) {
 // Nutrition facts on a package are generally listed
 // per serving, not automatically per 100 grams.
 
+// OCR often reads 1 as "i", "l" or "|" and 0 as "O"
+// before a unit, e.g. "Total Fat ig" for "Total Fat 1g".
+const AMOUNT = "([0-9OoIil|]+(?:\\.[0-9Oo]+)?)(?![a-fh-jln-z])";
+
+function toAmount(match) {
+  if (!match) return "";
+
+  const value = match[1].replace(/[Oo]/g, "0").replace(/[Iil|]/g, "1");
+
+  return /^\d+(\.\d+)?$/.test(value) ? value : "";
+}
+
 function parseNutritionText(text) {
   const normalizedText = String(text || "")
     .replace(/,/g, "")
     .replace(/\r/g, "\n");
 
-  const caloriesMatch = normalizedText.match(
-    /calories\s*[:\-]?\s*(\d+(?:\.\d+)?)/i
-  );
+  const find = (label) =>
+    toAmount(normalizedText.match(new RegExp(`${label}\\s*[:\\-]?\\s*${AMOUNT}`, "i")));
 
-  const proteinMatch = normalizedText.match(
-    /protein\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*g?/i
-  );
-
-  const carbsMatch = normalizedText.match(
-    /(?:total\s+)?carbohydrates?\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*g?/i
-  );
-
-  const fatMatch = normalizedText.match(
-    /(?:total\s+)?fat\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*g?/i
-  );
+  // Skip "Calories from Fat", "Saturated Fat", and "Trans Fat".
+  const otherFat = "(?<!(?:from|saturated|trans|unsaturated)\\s*)";
 
   return {
-    calories: caloriesMatch ? caloriesMatch[1] : "",
-    protein: proteinMatch ? proteinMatch[1] : "",
-    carbs: carbsMatch ? carbsMatch[1] : "",
-    fat: fatMatch ? fatMatch[1] : "",
+    calories: find("calories(?!\\s*from)"),
+    protein: find("protein"),
+    carbs: find("(?:total\\s+)?carbohydrates?"),
+    fat: find("total\\s+fat") || find(`${otherFat}\\bfat`),
   };
 }
 
@@ -569,19 +571,33 @@ function parseNutritionText(text) {
 //                 FIND FOOD NAME FROM LABEL
 // =========================================================
 
-function findPossibleFoodName(text) {
-  const lines = String(text || "")
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
+// ocrLines: Tesseract lines with confidence scores. Logos
+// and stylized text are often read as junk with low
+// confidence, so only confident lines are used.
+function findPossibleFoodName(text, ocrLines = []) {
+  let lines = ocrLines.length
+    ? ocrLines
+        .filter((line) => line.confidence >= 70)
+        .map((line) => line.text.trim())
+    : String(text || "").split("\n").map((line) => line.trim());
+
+  lines = lines.filter(Boolean);
+
+  // The product name is printed above the nutrition panel.
+  const panelStart = lines.findIndex((line) => /nutrition\s*facts/i.test(line));
+  if (panelStart >= 0) lines = lines.slice(0, panelStart);
 
   const ignoredWords =
-    /nutrition facts|serving size|calories|protein|total fat|total carbohydrate|ingredients|amount per serving|% daily value/i;
+    /nutrition facts|serving size|servings per|calories|protein|total fat|total carbohydrate|ingredients|amount per serving|% daily value/i;
 
   const possibleName = lines.find((line) => {
+    const letters = (line.match(/[a-z]/gi) || []).length;
+
     return (
       line.length >= 3 &&
       line.length <= 65 &&
+      letters >= 3 &&
+      letters / line.replace(/\s/g, "").length >= 0.7 &&
       !ignoredWords.test(line) &&
       !/^\d+([.,]\d+)?\s*(g|mg|kg|oz|calories)?$/i.test(line)
     );
@@ -678,11 +694,19 @@ function parseExpirationDate(text) {
 // Read the serving weight, e.g. "Serving size 1 cup (240g)".
 // Returns text such as "240 g", or "".
 function parseServingWeight(text) {
-  const match = String(text || "").match(
-    /serving\s*size[^\n]*?(\d+(?:\.\d+)?)\s*(g|mg|ml|oz)\b/i
+  const source = String(text || "");
+
+  // The amount may be on the next line in two-column labels.
+  const match = source.match(
+    /serving\s*size[\s\S]{0,40}?(\d+(?:\.\d+)?)\s*(g|mg|ml|oz)\b/i
   );
 
-  return match ? `${match[1]} ${match[2].toLowerCase()}` : "";
+  if (match) return `${match[1]} ${match[2].toLowerCase()}`;
+
+  // OCR often reads "(29g)" as "(299)".
+  const misread = source.match(/serving\s*size[^\n]*\((\d+)9\)/i);
+
+  return misread ? `${misread[1]} g` : "";
 }
 
 // =========================================================
@@ -937,9 +961,13 @@ export default function OcrCapture({ user }) {
       setProgress("Reading the nutrition label...");
 
       // Recognize the text in the photograph.
-      const recognition = await worker.recognize(selectedFile);
+      const recognition = await worker.recognize(selectedFile, {}, { blocks: true });
 
       const extractedText = recognition.data.text || "";
+
+      const ocrLines = (recognition.data.blocks || []).flatMap((block) =>
+        block.paragraphs.flatMap((paragraph) => paragraph.lines)
+      );
 
       setRawText(extractedText);
 
@@ -947,7 +975,7 @@ export default function OcrCapture({ user }) {
       const nutrition = parseNutritionText(extractedText);
 
       // Suggest a food name from the label.
-      const foodName = findPossibleFoodName(extractedText);
+      const foodName = findPossibleFoodName(extractedText, ocrLines);
 
       // AUTOMATED: also read the expiration date and
       // serving weight printed on the label.
@@ -1563,7 +1591,10 @@ export default function OcrCapture({ user }) {
             </p>
           </div>
 
-          <UsdaStatus />
+          <div className="sb-status-stack">
+            <UsdaStatus />
+            <UsdaStatus provider="fatsecret" />
+          </div>
         </div>
 
         <div className="sb-ocr-modes" role="group" aria-label="Scanning method">

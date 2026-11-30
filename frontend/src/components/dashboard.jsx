@@ -421,9 +421,12 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
   //
   // Otherwise, look for the water nutrient percentage
   // inside the nutrition.nutrients array.
+  // Water logged on the Nutrition page (liters) against
+  // the daily target.
   const waterPercent = safeNumber(
     stats.waterPercent ??
-      nutrition.nutrients?.find((item) => item.key === "water")?.percent
+      nutrition.nutrients?.find((item) => item.key === "water")?.percent ??
+      (safeNumber(nutrition.water) / TARGETS.water) * 100
   );
 
 
@@ -507,11 +510,18 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
     target: targets.carbs,
     color: "#ffd166",
   },
+  // Same nutrients and targets as the Nutrition page.
   {
-    label: t("dashboard.vitaminD"),
-    value: nutrition.vitaminD,
-    target: TARGETS.vitaminD,
+    label: t("dashboard.fat"),
+    value: nutrition.fat,
+    target: targets.fat,
     color: "#f66ca8",
+  },
+  {
+    label: t("dashboard.fiber"),
+    value: nutrition.fiber,
+    target: targets.fiber,
+    color: "#20d0a7",
   },
   {
     label: t("dashboard.water"),

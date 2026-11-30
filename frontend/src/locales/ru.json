@@ -33,6 +33,8 @@
     "protein": "Белки",
     "carbs": "Углеводы",
     "vitaminD": "Витамин D",
+    "fat": "Жиры",
+    "fiber": "Клетчатка",
     "water": "Вода",
     "days_few": "дня",
     "days_many": "дней",
@@ -483,11 +485,11 @@
     "partialError_other": "{{count}} позиции добавлены до ошибки; остальные остались в запросе."
   },
   "usdaStatus": {
-    "checking": "Проверка USDA...",
-    "connected": "USDA подключено",
-    "notConnected": "USDA не подключено",
+    "checking": "Проверка {{name}}...",
+    "connected": "{{name}} подключено",
+    "notConnected": "{{name}} не подключено",
     "recheck": "Проверить снова",
-    "recheckLabel": "Проверить подключение к USDA снова"
+    "recheckLabel": "Проверить подключение к {{name}} снова"
   },
   "autoEntry": {
     "title": "Автоматический ввод",
@@ -503,11 +505,13 @@
     "foodPlaceholder": "напр. коктейль из креветок, говядина, бурый рис",
     "search": "Поиск",
     "use": "Выбрать",
+    "perServing": "на порцию",
     "per100g": "на 100 г",
     "sources": {
       "iss": "Стандарт МКС",
       "saved": "Сохранено",
-      "usda": "USDA"
+      "usda": "USDA",
+      "fatsecret": "FatSecret"
     },
     "barcodeTooShort": "Введите не менее 8 цифр под штрихкодом.",
     "lookingUp": "Поиск штрихкода {{code}}...",

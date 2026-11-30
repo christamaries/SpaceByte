@@ -476,13 +476,21 @@ async function addFoodItem(food) {
 
       // increment() is atomic, so two saves at the same
       // moment cannot overwrite each other.
+      // Keep a newly entered barcode if the existing item
+      // has none, so the barcode lookup can find it.
+      const addBarcode = fields.barcode && !existing.barcode
+        ? { barcode: fields.barcode }
+        : {};
+
       await db.collection("inventory").doc(existing.id).update({
         quantity: admin.firestore.FieldValue.increment(fields.quantity),
+        ...addBarcode,
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
 
       return {
         ...existing,
+        ...addBarcode,
         quantity: existingQuantity + fields.quantity,
         merged: true,
       };

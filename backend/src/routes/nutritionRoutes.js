@@ -58,6 +58,22 @@ router.post(
   nutritionController.logWater
 );
 
+// GET /nutrition/water/today
+// List today's water entries.
+router.get(
+  "/water/today",
+  verifyToken,
+  nutritionController.getTodayWater
+);
+
+// DELETE /nutrition/water/:id
+// Remove one of your own water entries.
+router.delete(
+  "/water/:id",
+  verifyToken,
+  nutritionController.deleteWater
+);
+
 // ==========================================
 // GET NUTRITION FOR A SPECIFIC FOOD ITEM
 // ==========================================
