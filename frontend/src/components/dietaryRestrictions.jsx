@@ -41,7 +41,8 @@ import {
   Trash2,
   AlertTriangle,
   Utensils,
-  Loader2
+  Loader2,
+  Stethoscope
 } from "lucide-react";
 
 
@@ -67,6 +68,7 @@ const restrictionTypes = [
   "Religious Restriction",
   "Vegetarian",
   "Vegan",
+  "Food Preference",
   "Other"
 ];
 
@@ -119,7 +121,22 @@ function getSeverityClass(severity) {
 //
 // The component uses this account to retrieve an authentication
 // token before communicating with the backend.
-export default function DietaryRestrictions({ user }) {
+//
+// embedded:
+// When true, the page header is hidden so this section can sit
+// inside the Crew Health page. Allergies and preferences moved
+// there from the Nutrition section.
+//
+// onChange:
+// Optional callback that receives the current restriction list
+// whenever it loads or changes.
+//
+// derived:
+// Restrictions that come from medical conditions on the
+// Crew Health page (for example Celiac disease -> Gluten,
+// Hypertension -> sodium limit). They are listed with the
+// saved ones but can only be removed by removing the condition.
+export default function DietaryRestrictions({ user, embedded = false, onChange, derived = [] }) {
 
   // Stores the dietary restrictions returned by the backend.
   const [restrictions, setRestrictions] = useState([]);
@@ -267,6 +284,11 @@ export default function DietaryRestrictions({ user }) {
   useEffect(() => {
     loadRestrictions();
   }, [loadRestrictions]);
+
+  // Let a parent page (Crew Health) know about the current list.
+  useEffect(() => {
+    if (onChange) onChange(restrictions);
+  }, [restrictions, onChange]);
 
 
   // =========================================================
@@ -495,7 +517,7 @@ export default function DietaryRestrictions({ user }) {
 
 
   return (
-    <div className="sb-nutrition-page sb-inventory-page">
+    <div className={embedded ? "" : "sb-nutrition-page sb-inventory-page"}>
 
 
       {/* =====================================================
@@ -503,23 +525,26 @@ export default function DietaryRestrictions({ user }) {
 
           Displays the page title, a short explanation of the
           dietary restrictions feature, and the saved count.
+          Hidden when embedded in the Crew Health page.
       ===================================================== */}
 
-      <header className="sb-inventory-header">
-        <div>
-          <h1>Dietary Restrictions</h1>
+      {!embedded && (
+        <header className="sb-inventory-header">
+          <div>
+            <h1>Allergies &amp; Preferences</h1>
 
-          <p className="sb-inventory-subtitle">
-            Manage crew food allergies, dietary needs,
-            and food preferences.
-          </p>
-        </div>
+            <p className="sb-inventory-subtitle">
+              Manage crew food allergies, dietary needs,
+              and food preferences.
+            </p>
+          </div>
 
-        <div className="sb-inventory-count">
-          <span>Saved</span>
-          <strong>{restrictions.length}</strong>
-        </div>
-      </header>
+          <div className="sb-inventory-count">
+            <span>Saved</span>
+            <strong>{restrictions.length}</strong>
+          </div>
+        </header>
+      )}
 
 
       {/* =====================================================
@@ -550,7 +575,7 @@ export default function DietaryRestrictions({ user }) {
 
         <div className="sb-inventory-section-heading">
           <div>
-            <h2>Add Dietary Restriction</h2>
+            <h2>Add Allergy or Preference</h2>
             <p>Fields marked * are required.</p>
           </div>
 
@@ -657,8 +682,7 @@ export default function DietaryRestrictions({ user }) {
 
         <div className="sb-inventory-section-heading">
           <div>
-            <h2>Saved Dietary Restrictions</h2>
-            <p>Restrictions saved to your account.</p>
+            <h2>Saved Allergies &amp; Preferences</h2>
           </div>
 
           {/* Utensils icon represents food information. */}
@@ -674,7 +698,7 @@ export default function DietaryRestrictions({ user }) {
             <span>Loading your saved restrictions...</span>
           </div>
 
-        ) : restrictions.length === 0 ? (
+        ) : restrictions.length === 0 && derived.length === 0 ? (
 
           /* Empty state when no restrictions have been added. */
           <div className="sb-inventory-empty">
@@ -730,6 +754,33 @@ export default function DietaryRestrictions({ user }) {
                   {deletingId === item.id ? "Removing..." : "Remove"}
                 </button>
 
+              </article>
+            ))}
+
+            {/* Restrictions added automatically by medical
+                conditions. These have no Remove button: remove
+                the condition in Pre-Existing Medical Conditions. */}
+            {derived.map((item) => (
+              <article
+                key={`derived-${item.name}-${item.fromCondition}`}
+                className="sb-diet-item sb-diet-item-derived"
+              >
+                <div className="sb-diet-item-head">
+                  <div>
+                    <h3>{item.name}</h3>
+                    <p>{item.type}</p>
+                  </div>
+
+                  <Stethoscope size={18} color="#20d0a7" aria-hidden="true" />
+                </div>
+
+                {/* Remove the condition to remove this. */}
+                <span
+                  className="sb-inventory-status sb-status-ok"
+                  title={`Remove ${item.fromCondition} from medical conditions to remove this`}
+                >
+                  FROM {String(item.fromCondition).toUpperCase()}
+                </span>
               </article>
             ))}
 

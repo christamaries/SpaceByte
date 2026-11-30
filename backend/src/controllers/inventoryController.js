@@ -51,6 +51,12 @@ const {
   updateFoodQuantity
 } = require("../services/inventoryService");
 
+// Crew Health allergy and condition checks.
+const {
+  getHealthContext,
+  withConflicts
+} = require("../services/healthService");
+
 
 // =====================================================
 //                  GET ALL FOOD
@@ -122,15 +128,24 @@ exports.getAllFood = async (req, res) => {
     //
     // The actual rules for these statuses are defined
     // inside inventoryService.js.
-    const inventory = foods.map(food => ({
+    //
+    // healthConflicts lists reasons an item conflicts with
+    // this user's allergies, preferences, or medical
+    // conditions from the Crew Health page.
+    const { effectiveRestrictions } = await getHealthContext(req.user.uid);
 
-      // Preserve the existing properties of the food item.
-      ...food,
+    const inventory = withConflicts(
+      foods.map(food => ({
 
-      // Calculate and attach the current inventory status.
-      status: getFoodStatus(food)
+        // Preserve the existing properties of the food item.
+        ...food,
 
-    }));
+        // Calculate and attach the current inventory status.
+        status: getFoodStatus(food)
+
+      })),
+      effectiveRestrictions
+    );
 
 
     // =====================================================
@@ -413,8 +428,14 @@ exports.addFood = async (req, res) => {
     //
     // The React frontend can use this response to
     // update the inventory display.
-    return res.status(201).json({
-      message: "Food item added",
+    // merged is true when the quantity was added to a
+    // matching item instead of creating a new record.
+    // 200 = existing item updated, 201 = new item created.
+    return res.status(newItem.merged ? 200 : 201).json({
+      message: newItem.merged
+        ? "Added to existing inventory item"
+        : "Food item added",
+      merged: Boolean(newItem.merged),
       item: newItem
     });
 

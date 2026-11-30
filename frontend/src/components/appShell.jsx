@@ -43,8 +43,18 @@ import Nutrition from "./Nutrition";
 // Food image recognition and OCR capture page.
 import OcrCapture from "./OcrCapture";
 
-// User dietary preferences and restrictions page.
-import DietaryRestrictions from "./dietaryRestrictions";
+// Crew health profile: sex, height, weight, allergies and
+// preferences (moved from Nutrition), and medical conditions.
+import CrewHealth from "./CrewHealth";
+
+// Partner agency food catalogs.
+import MultiAgency from "./MultiAgency";
+
+// Mission clock, dates, and timeline events.
+import Missions from "./Missions";
+
+// Shared mission plan and schedule for every page.
+import { MissionProvider } from "../useMission";
 
 
 // ================================================
@@ -157,6 +167,20 @@ function SidebarIcon({ name }) {
 
 
     // ----------------------------------------
+    // MULTI-AGENCY (GLOBE) ICON
+    // ----------------------------------------
+    case "agencies":
+      return (
+        <svg {...commonProps}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18" />
+          <path d="M12 3a14 14 0 0 1 0 18" />
+          <path d="M12 3a14 14 0 0 0 0 18" />
+        </svg>
+      );
+
+
+    // ----------------------------------------
     // MEAL PLANNER ICON
     // ----------------------------------------
     case "meals":
@@ -194,11 +218,8 @@ function SidebarIcon({ name }) {
 // Inventory:
 //   - OCR Capture
 //
-// Nutrition:
-//   - Dietary Restrictions
-//
-// Crew health:
-//   - Astronaut
+// Allergies and preferences now live on the Crew Health
+// page instead of under Nutrition.
 //
 // Keeping navigation in one array makes it easier
 // to add or reorganize pages later.
@@ -226,24 +247,18 @@ const NAV_ITEMS = [
     key: "nutrition",
     title: "Nutrition",
     icon: "nutrition",
-    children: [
-      {
-        key: "dietary",
-        title: "Dietary Restrictions",
-      },
-    ],
   },
 
   {
     key: "health",
-    title: "Crew health",
+    title: "Crew Health",
     icon: "health",
-    children: [
-      {
-        key: "astronaut",
-        title: "Astronaut",
-      },
-    ],
+  },
+
+  {
+    key: "agencies",
+    title: "Multi-Agency",
+    icon: "agencies",
   },
 
   {
@@ -387,15 +402,6 @@ export default function AppShell({ user, onSignOut }) {
 
 
       // ----------------------------------------
-      // DIETARY RESTRICTIONS
-      // ----------------------------------------
-
-      // Display dietary preferences and restrictions.
-      case "dietary":
-        return <DietaryRestrictions user={user} />;
-
-
-      // ----------------------------------------
       // OCR CAPTURE
       // ----------------------------------------
 
@@ -405,22 +411,31 @@ export default function AppShell({ user, onSignOut }) {
 
 
       // ----------------------------------------
-      // CREW HEALTH PLACEHOLDER
+      // CREW HEALTH
       // ----------------------------------------
 
-      case "astronaut":
-        return <ComingSoon title="astronaut" />;
-
+      // Sex, height, weight, allergies and preferences,
+      // and pre-existing medical conditions.
       case "health":
-        return <ComingSoon title="Crew health" />;
+        return <CrewHealth user={user} />;
+
+
+      // ----------------------------------------
+      // MULTI-AGENCY CATALOGS
+      // ----------------------------------------
+
+      // Browse partner agency food catalogs.
+      case "agencies":
+        return <MultiAgency user={user} />;
 
 
       // ----------------------------------------
       // MISSIONS PLACEHOLDER
       // ----------------------------------------
 
+      // Mission clock, timeline, and editable mission plan.
       case "missions":
-        return <ComingSoon title="missions" />;
+        return <Missions user={user} />;
 
 
       // ----------------------------------------
@@ -635,7 +650,10 @@ export default function AppShell({ user, onSignOut }) {
               renderScreen() determines which component appears. */}
           <main className="sb-content">
 
-            {renderScreen()}
+            {/* Shared mission plan and schedule for every page. */}
+            <MissionProvider user={user}>
+              {renderScreen()}
+            </MissionProvider>
 
           </main>
 

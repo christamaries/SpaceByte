@@ -43,6 +43,12 @@ import { CREW, TARGETS, foodIcon, FoodIcon } from "../spacebyteConfig";
 // Reloads the dashboard when the user returns to the tab.
 import { useRefreshOnReturn } from "../useRefreshOnReturn";
 
+// Live GMT mission clock shown in the header.
+import MissionClock from "./MissionClock";
+
+// Shared mission plan (start date and timeline events).
+import { nextEventOf, useMission } from "../useMission";
+
 
 // ===========================================================
 // GREETING FUNCTION
@@ -194,6 +200,12 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
   // Stores the dashboard information returned by the backend.
   const [data, setData] = useState(null);
 
+  // Mission plan for the header clock: start date and the
+  // next upcoming timeline event.
+  const { mission: missionPlan } = useMission();
+
+  const nextMissionEvent = nextEventOf(missionPlan);
+
   // Stores an error message if the dashboard cannot load.
   const [error, setError] = useState("");
 
@@ -296,6 +308,13 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
   const inventory = data?.inventory ?? [];
   const alerts = data?.alerts ?? {};
   const nutrition = data?.nutrition ?? {};
+
+  // Crew Health summary: personalized targets and the number
+  // of inventory items that conflict with this user's needs.
+  const health = data?.health ?? {};
+
+  // Personal targets from the backend, or the defaults.
+  const targets = { ...TARGETS, ...(nutrition.targets ?? {}) };
   const stats = data?.stats ?? {};
   const mission = data?.mission ?? {};
 
@@ -475,13 +494,13 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
     {
       label: "Protein",
       value: nutrition.protein,
-      target: TARGETS.protein,
+      target: targets.protein,
       color: "#7868ff",
     },
     {
       label: "Carbs",
       value: nutrition.carbs,
-      target: TARGETS.carbs,
+      target: targets.carbs,
       color: "#ffd166",
     },
     {
@@ -582,12 +601,19 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
 
           {/* Mission details from the backend or shared configuration. */}
           <p className="sb-muted">
-            Mission day {mission.day ?? CREW.missionDay} · Crew of{" "}
-            {mission.crewSize ?? CREW.size} · {mission.location ?? "ISS"}
+            Crew of {mission.crewSize ?? CREW.size} · {mission.location ?? "ISS"}
           </p>
         </div>
 
         <div className="sb-header-actions">
+
+          {/* Live GMT clock, mission day, and countdown to the
+              next event from the Missions page. */}
+          <MissionClock
+            startDate={missionPlan.startDate}
+            endDate={missionPlan.endDate}
+            nextEvent={nextMissionEvent}
+          />
 
           {/* Inventory search field. */}
           <label className="sb-search">
@@ -1053,10 +1079,37 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
             </div>
           </div>
 
-          {/* Explains where the displayed nutrient data comes from. */}
+          {/* Explains where the displayed nutrient data and
+              targets come from. */}
           <p className="sb-muted sb-nutrition-footnote">
-            Nutrient progress is based on today's recorded intake.
+            Nutrient progress is based on today's recorded intake.{" "}
+            {health.personalized ? (
+              <>Targets are personalized from your Crew Health profile.</>
+            ) : (
+              <>
+                Using default targets.{" "}
+                <button
+                  type="button"
+                  className="sb-link"
+                  onClick={() => onNavigate?.("health")}
+                >
+                  Complete Crew Health
+                </button>{" "}
+                to personalize them.
+              </>
+            )}
           </p>
+
+          {/* Items in stock that conflict with this user's
+              allergies, preferences, or conditions. */}
+          {health.conflictingItems > 0 && (
+            <p className="sb-inline-warning">
+              ⚠ {health.conflictingItems} item
+              {health.conflictingItems === 1 ? "" : "s"} in inventory conflict
+              with your allergies or conditions. They are flagged on the
+              Inventory and Meal Planner pages.
+            </p>
+          )}
         </section>
       </div>
 

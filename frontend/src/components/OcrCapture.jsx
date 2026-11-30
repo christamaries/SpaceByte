@@ -32,11 +32,30 @@ import { createWorker } from "tesseract.js";
 
 import { pipeline } from "@huggingface/transformers";
 
+import {
+  AlertTriangle,
+  Camera,
+  ClipboardCheck,
+  ImagePlus,
+  Info,
+  Loader2,
+  PackagePlus,
+  ScanText,
+  Trash2,
+} from "lucide-react";
+
 // Existing SpaceByte API helper.
 import { apiRequest } from "../api";
 
+// Shared inventory categories, so OCR saves the same
+// types as the Inventory page.
+import { ITEM_TYPES } from "../spacebyteConfig";
+
 // SpaceByte nutrition lookup helper.
 import { lookupFood } from "../services/foodLookup";
+
+// Shows whether USDA nutrition lookups are working.
+import UsdaStatus from "./UsdaStatus";
 
 // Shared SpaceByte styles.
 import "../spacebyte-ui.css";
@@ -187,20 +206,31 @@ const FOOD_CATEGORIES = [
 ];
 
 // =========================================================
-//                    INVENTORY TYPES
+//                    PAGE OPTIONS
 // =========================================================
 
-// These categories match the existing Inventory.jsx form.
+// The two scanning methods shown as selectable cards.
+const SCAN_MODES = [
+  {
+    key: "label",
+    title: "Scan Nutrition Label",
+    description: "Read the nutrition facts panel on packaged food.",
+    Icon: ScanText,
+  },
+  {
+    key: "photo",
+    title: "Identify Food Photo",
+    description: "Recognize fresh or prepared food from a picture.",
+    Icon: Camera,
+  },
+];
 
-const ITEM_TYPES = [
-  "Natural Form",
-  "Beverage",
-  "Thermostabilized",
-  "Rehydratable",
-  "Irradiated",
-  "Intermediate Moisture",
-  "Fresh Food",
-  "Other",
+// Editable nutrition inputs in the review step.
+const NUTRITION_FIELDS = [
+  ["calories", "Calories (kcal)"],
+  ["protein", "Protein (g)"],
+  ["carbs", "Carbohydrates (g)"],
+  ["fat", "Fat (g)"],
 ];
 
 // =========================================================
@@ -227,13 +257,22 @@ function createFoodResult(name, values = {}) {
 
     quantity: "1",
 
-    weight: "",
+    // Filled automatically when the label or barcode
+    // provides them. Otherwise left for the user.
+    weight: values.weight ?? "",
 
     shelfLife: "",
 
-    expirationDate: "",
+    expirationDate: values.expirationDate ?? "",
 
-    type: "Other",
+    type: values.type ?? "Other",
+
+    // How this result was captured: label, photo, or barcode.
+    captureMethod: values.captureMethod ?? "",
+
+    // Barcode product details, when scanned.
+    barcode: values.barcode ?? "",
+    brand: values.brand ?? "",
 
     // Nutrition information.
     calories: values.calories ?? "",
@@ -323,6 +362,121 @@ function findPossibleFoodName(text) {
 }
 
 // =========================================================
+//          AUTOMATED ENTRY: LABEL DETAILS
+// =========================================================
+
+const MONTHS = {
+  jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+  jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
+};
+
+// Build YYYY-MM-DD, or "" when the date is impossible.
+function toIsoDate(year, month, day) {
+  let y = Number(year);
+  const m = Number(month);
+  const d = Number(day);
+
+  // Two-digit years such as "27" mean 2027.
+  if (y < 100) y += 2000;
+
+  const date = new Date(y, m - 1, d);
+
+  if (
+    date.getFullYear() !== y ||
+    date.getMonth() !== m - 1 ||
+    date.getDate() !== d
+  ) {
+    return "";
+  }
+
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+// Find an expiration date printed near words such as
+// EXP, BEST BY, USE BY, or BB.
+//
+// Supported formats:
+//   2027-03-14   03/14/2027   03-14-27
+//   14 MAR 2027  MAR 14 2027  MAR 2027 (first of the month)
+//
+// Returns YYYY-MM-DD, or "" when none is found.
+function parseExpirationDate(text) {
+  const source = String(text || "").toUpperCase();
+
+  const keyword =
+    /(?:EXP(?:IRY|IRES|IRATION)?(?:\s*DATE)?|BEST\s*(?:BEFORE|BY|IF\s*USED\s*BY)|USE\s*BY|BB)\s*[:.-]?\s*/;
+
+  const match = source.match(
+    new RegExp(keyword.source + "([0-9A-Z ,./-]{5,20})")
+  );
+
+  if (!match) return "";
+
+  const value = match[1].trim();
+  let parts;
+
+  // 2027-03-14
+  if ((parts = value.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})/))) {
+    return toIsoDate(parts[1], parts[2], parts[3]);
+  }
+
+  // 03/14/2027 or 03-14-27 (US month-first order)
+  if ((parts = value.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/))) {
+    return toIsoDate(parts[3], parts[1], parts[2]);
+  }
+
+  // 14 MAR 2027
+  if ((parts = value.match(/^(\d{1,2})\s*([A-Z]{3})[A-Z]*\s*(\d{2,4})/))) {
+    const month = MONTHS[parts[2].toLowerCase()];
+    return month ? toIsoDate(parts[3], month, parts[1]) : "";
+  }
+
+  // MAR 14 2027
+  if ((parts = value.match(/^([A-Z]{3})[A-Z]*\s*(\d{1,2})[\s,]+(\d{4})/))) {
+    const month = MONTHS[parts[1].toLowerCase()];
+    return month ? toIsoDate(parts[3], month, parts[2]) : "";
+  }
+
+  // MAR 2027
+  if ((parts = value.match(/^([A-Z]{3})[A-Z]*\s*(\d{4})/))) {
+    const month = MONTHS[parts[1].toLowerCase()];
+    return month ? toIsoDate(parts[2], month, 1) : "";
+  }
+
+  return "";
+}
+
+// Read the serving weight, e.g. "Serving size 1 cup (240g)".
+// Returns text such as "240 g", or "".
+function parseServingWeight(text) {
+  const match = String(text || "").match(
+    /serving\s*size[^\n]*?(\d+(?:\.\d+)?)\s*(g|mg|ml|oz)\b/i
+  );
+
+  return match ? `${match[1]} ${match[2].toLowerCase()}` : "";
+}
+
+// =========================================================
+//          AUTOMATED ENTRY: BARCODE HELPERS
+// =========================================================
+
+// USDA product names are often all capitals.
+function toTitleCase(text) {
+  return String(text || "")
+    .toLowerCase()
+    .replace(/\b([a-z])/g, (letter) => letter.toUpperCase());
+}
+
+// Today + days as YYYY-MM-DD (matches the backend's
+// automatic expiration date).
+function dateAfterDays(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + Math.round(Number(days)));
+
+  return toIsoDate(date.getFullYear(), date.getMonth() + 1, date.getDate());
+}
+
+// =========================================================
 //                   MAIN COMPONENT
 // =========================================================
 
@@ -340,6 +494,7 @@ export default function OcrCapture({ user }) {
 
   // Scanning mode: label or photo.
   const [mode, setMode] = useState("label");
+
 
   // Detected food results.
   const [results, setResults] = useState([]);
@@ -413,9 +568,8 @@ export default function OcrCapture({ user }) {
     setSelectedFile(file);
     setPhotoUrl(newPhotoUrl);
 
-    // Clear previous scan information.
-    setResults([]);
-    setRawText("");
+    // Clear previous messages. Detected foods are kept so
+    // several photos can be scanned and saved together.
     setError("");
     setStatus("");
     setProgress("");
@@ -475,7 +629,6 @@ export default function OcrCapture({ user }) {
   async function scanNutritionLabel() {
     setError("");
     setStatus("");
-    setResults([]);
     setRawText("");
 
     if (!selectedFile) {
@@ -506,16 +659,32 @@ export default function OcrCapture({ user }) {
       // Suggest a food name.
       const foodName = findPossibleFoodName(extractedText);
 
+      // AUTOMATED: also read the expiration date and
+      // serving weight printed on the label.
+      const expirationDate = parseExpirationDate(extractedText);
+      const weight = parseServingWeight(extractedText);
+
       // Create an editable food result.
       const foodItem = createFoodResult(
         foodName,
-        nutrition
+        {
+          ...nutrition,
+          expirationDate,
+          weight,
+          captureMethod: "label",
+        }
       );
 
-      setResults([foodItem]);
+      // Add to the review queue.
+      setResults((current) => [...current, foodItem]);
+
+      const found = [
+        expirationDate && "expiration date",
+        weight && "serving weight",
+      ].filter(Boolean);
 
       setStatus(
-        "Label scanned. Please review the food name and nutrition values."
+        `Label scanned${found.length ? ` (also found ${found.join(" and ")})` : ""}. Review the values below, or scan another item.`
       );
 
     } catch (err) {
@@ -563,7 +732,6 @@ export default function OcrCapture({ user }) {
   async function identifyFoods() {
     setError("");
     setStatus("");
-    setResults([]);
 
     if (!selectedFile || !photoUrl) {
       setError(
@@ -658,10 +826,12 @@ export default function OcrCapture({ user }) {
           confidence: bestPrediction.score,
           nutritionMatches,
           requiresNutritionConfirmation: true,
+          captureMethod: "photo",
         }
       );
 
-      setResults([foodItem]);
+      // Add to the review queue.
+      setResults((current) => [...current, foodItem]);
 
       if (nutritionMatches.length > 0) {
         setStatus(
@@ -757,6 +927,10 @@ export default function OcrCapture({ user }) {
     setSaving(true);
 
     let savedCount = 0;
+    let mergedCount = 0;
+
+    // Results confirmed by the server, removed from the queue afterwards.
+    const savedItems = new Set();
 
     try {
       // Retrieve the authenticated Firebase ID token.
@@ -792,6 +966,12 @@ export default function OcrCapture({ user }) {
           fat: safeNumber(item.fat),
 
           lowStockThreshold: 10,
+
+          // Record how the item entered inventory.
+          source:
+            item.captureMethod === "photo"
+              ? "Photo identification"
+              : "OCR label scan",
         };
 
         // Send the authenticated inventory request.
@@ -812,16 +992,19 @@ export default function OcrCapture({ user }) {
         }
 
         savedCount += 1;
+        savedItems.add(item);
+
+        // The backend adds to an existing item when the same
+        // food with the same expiration date is in stock.
+        if (response.merged) mergedCount += 1;
       }
 
       // Report successful saves.
       setStatus(
-        `${savedCount} food item(s) added to your inventory.`
-      );
-
-      // Remove successfully saved checked results.
-      setResults((currentResults) =>
-        currentResults.filter((item) => !item.checked)
+        `${savedCount} food item(s) saved to your inventory` +
+          (mergedCount > 0
+            ? ` (${mergedCount} added to matching items already in stock).`
+            : ".")
       );
 
     } catch (err) {
@@ -842,6 +1025,12 @@ export default function OcrCapture({ user }) {
       }
 
     } finally {
+      // Remove only the results that were actually saved, so
+      // retrying after an error cannot save an item twice.
+      setResults((currentResults) =>
+        currentResults.filter((item) => !savedItems.has(item))
+      );
+
       setSaving(false);
     }
   }
@@ -850,655 +1039,520 @@ export default function OcrCapture({ user }) {
   //                    CLEAR THE IMAGE
   // =======================================================
 
+  // Remove the photo but keep the review queue, so another
+  // item can be scanned before saving.
   function clearImage() {
     setSelectedFile(null);
     setPhotoUrl("");
-
-    setResults([]);
     setRawText("");
 
     setError("");
-    setStatus("");
     setProgress("");
+  }
+
+  // Empty the review queue.
+  function clearQueue() {
+    setResults([]);
+    setStatus("");
   }
 
   // =======================================================
   //                         PAGE UI
   // =======================================================
 
+  // Fill in a result's nutrition fields from a database match.
+  // Database values are per 100 grams.
+  function chooseNutritionMatch(index, item, match, matchIndex) {
+    const nutrition = match.per100g || {};
+
+    updateResult(index, {
+      name: match.name || item.name,
+      calories: nutrition.calories ?? "",
+      protein: nutrition.protein ?? "",
+      carbs: nutrition.carbs ?? "",
+      fat: nutrition.fat ?? "",
+      selectedNutritionIndex: matchIndex,
+    });
+  }
+
+  // Switch scanning modes. The review queue is kept, so a
+  // label scan and a photo scan can be saved together.
+  function chooseMode(nextMode) {
+    setMode(nextMode);
+    setRawText("");
+    setError("");
+    setStatus("");
+  }
+
+  const selectedCount = results.filter((item) => item.checked).length;
+
+  // What the main button does in each mode.
+  const runScan = mode === "label" ? scanNutritionLabel : identifyFoods;
+
+  const canRun = !busy && !saving && Boolean(selectedFile);
+
+  const CAPTURE_LABELS = {
+    label: "LABEL SCAN",
+    photo: "PHOTO ID",
+  };
+
   return (
-    <section className="sb-nutrition-page">
+    <div className="sb-inventory-page">
 
-      {/* ================================================
-          PAGE HEADER
-      ================================================ */}
+      {/* ================= PAGE HEADER ================= */}
 
-      <header className="sb-nutrition-header">
+      <header className="sb-inventory-header">
         <div>
+          <p className="sb-inventory-eyebrow">INVENTORY</p>
           <h1>OCR Food Capture</h1>
 
-          <p>
-            Scan food labels or identify foods from
-            photographs to add them to your mission inventory.
+          <p className="sb-inventory-subtitle">
+            Scan food labels or identify foods from photographs to add
+            them to your mission inventory.
           </p>
+        </div>
+
+        <div className="sb-inventory-count">
+          <span>Detected</span>
+          <strong>{results.length}</strong>
         </div>
       </header>
 
-      {/* ================================================
-          SCANNING MODE SELECTOR
-      ================================================ */}
 
-      <div className="sb-card">
-        <h2>Choose a scanning method</h2>
+      {/* ================= CAPTURE CARD ================= */}
 
-        <div className="sb-ocr-mode-buttons">
+      <section className="sb-inventory-card">
+        <div className="sb-inventory-section-heading">
+          <div>
+            <h2>1. Choose a scanning method</h2>
+            <p>
+              Text and photo recognition run in your browser. Photo
+              identification also needs USDA for nutrition matches.
+            </p>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setMode("label");
-              setResults([]);
-              setError("");
-              setStatus("");
-            }}
-            disabled={busy || saving}
-            aria-pressed={mode === "label"}
-          >
-            Scan Nutrition Label
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setMode("photo");
-              setResults([]);
-              setError("");
-              setStatus("");
-            }}
-            disabled={busy || saving}
-            aria-pressed={mode === "photo"}
-          >
-            Identify Food Photograph
-          </button>
-
+          <UsdaStatus />
         </div>
 
-        {mode === "label" ? (
-          <p>
-            Use this option to read text from a nutrition
-            facts panel or packaged-food label.
-          </p>
-        ) : (
-          <p>
-            Use this option to identify possible foods
-            in a photograph.
-          </p>
-        )}
-      </div>
-
-      {/* ================================================
-          IMAGE UPLOAD
-      ================================================ */}
-
-      <div className="sb-card">
-        <h2>Upload a photograph</h2>
-
-        <p>
-          Select a photograph from your device or take
-          a new picture using your camera.
-        </p>
-
-        <input
-          type="file"
-          accept="image/*"
-          capture="environment"
-          onChange={handlePhoto}
-          disabled={busy || saving}
-        />
-
-        {/* IMAGE PREVIEW */}
-
-        {photoUrl && (
-          <div className="sb-ocr-preview">
-
-            <img
-              src={photoUrl}
-              alt="Selected food or nutrition label"
-              style={{
-                display: "block",
-                maxWidth: "100%",
-                maxHeight: "400px",
-                objectFit: "contain",
-                marginTop: "16px",
-              }}
-            />
-
+        <div className="sb-ocr-modes" role="group" aria-label="Scanning method">
+          {SCAN_MODES.map(({ key, title, description, Icon }) => (
             <button
+              key={key}
               type="button"
-              onClick={clearImage}
+              className={`sb-ocr-mode${mode === key ? " active" : ""}`}
+              onClick={() => chooseMode(key)}
               disabled={busy || saving}
+              aria-pressed={mode === key}
             >
-              Remove Photograph
+              <span className="sb-ocr-mode-icon" aria-hidden="true">
+                <Icon size={20} />
+              </span>
+              <span>
+                <strong>{title}</strong>
+                <small>{description}</small>
+              </span>
             </button>
+          ))}
+        </div>
 
-          </div>
-        )}
+        <div className="sb-inventory-divider">
+          <h2 className="sb-inventory-subheading">2. Upload a photograph</h2>
 
-        {/* RUN THE SELECTED SCAN */}
+          {!photoUrl ? (
+            <label className={`sb-ocr-dropzone${busy || saving ? " disabled" : ""}`}>
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handlePhoto}
+                disabled={busy || saving}
+                className="sr-only"
+              />
+              <ImagePlus size={30} aria-hidden="true" />
+              <strong>Choose a photo or take one</strong>
+              <small>
+                {mode === "label"
+                  ? "Flat, well-lit labels give the best results."
+                  : "Center one food item in the frame."}
+              </small>
+            </label>
+          ) : (
+            <div className="sb-ocr-preview">
+              <img src={photoUrl} alt="Selected food or nutrition label" />
 
-        <button
-          type="button"
-          onClick={
-            mode === "label"
-              ? scanNutritionLabel
-              : identifyFoods
-          }
-          disabled={!selectedFile || busy || saving}
-        >
-          {busy
-            ? "Processing Photograph..."
-            : mode === "label"
-              ? "Scan Nutrition Label"
-              : "Identify Foods"}
-        </button>
+              <div className="sb-ocr-preview-actions">
+                <p className="sb-inventory-hint">{selectedFile?.name}</p>
 
-        {/* PROGRESS MESSAGE */}
+                <button
+                  type="button"
+                  className="sb-inventory-refresh sb-button-with-icon"
+                  onClick={clearImage}
+                  disabled={busy || saving}
+                >
+                  <Trash2 size={15} />
+                  Remove photo
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
 
-        {progress && (
-          <p role="status">
-            {progress}
-          </p>
-        )}
-      </div>
+        <div className="sb-ocr-run">
+          <button
+            type="button"
+            className="sb-inventory-submit sb-button-with-icon"
+            onClick={runScan}
+            disabled={!canRun}
+          >
+            {busy ? (
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                Processing...
+              </>
+            ) : mode === "label" ? (
+              <>
+                <ScanText size={16} />
+                Scan Nutrition Label
+              </>
+            ) : (
+              <>
+                <Camera size={16} />
+                Identify Food
+              </>
+            )}
+          </button>
 
-      {/* ================================================
-          ERROR MESSAGE
-      ================================================ */}
+          {progress && (
+            <p role="status" className="sb-inventory-hint">
+              {progress}
+            </p>
+          )}
+        </div>
+      </section>
+
+
+      {/* ================= MESSAGES ================= */}
 
       {error && (
-        <p
-          role="alert"
-          className="sb-inventory-message sb-inventory-error"
-        >
+        <p role="alert" className="sb-inventory-message sb-inventory-error">
           {error}
         </p>
       )}
 
-      {/* ================================================
-          SUCCESS OR INFORMATION MESSAGE
-      ================================================ */}
-
       {status && (
-        <p
-          role="status"
-          className="sb-inventory-message sb-inventory-success"
-        >
+        <p role="status" className="sb-inventory-message sb-inventory-success">
           {status}
         </p>
       )}
 
-      {/* ================================================
-          DETECTED FOOD RESULTS
-      ================================================ */}
+
+      {/* ================= REVIEW RESULTS ================= */}
 
       {results.length > 0 && (
-        <div className="sb-card">
+        <section className="sb-inventory-card">
+          <div className="sb-inventory-section-heading">
+            <div>
+              <h2>3. Review queue ({results.length})</h2>
+              <p>
+                Scan more items or save them together. Matching items
+                already in stock are topped up instead of duplicated.
+              </p>
+            </div>
 
-          <h2>Review detected foods</h2>
-
-          <p>
-            Check the foods you want to save. Correct
-            the names and values before adding them.
-          </p>
-
-          {results.map((item, index) => (
-
-            <div
-              key={`${item.name}-${index}`}
-              className="sb-ocr-result"
-              style={{
-                border: "1px solid #ddd",
-                borderRadius: "10px",
-                padding: "16px",
-                marginBottom: "16px",
-              }}
+            <button
+              type="button"
+              className="sb-inventory-refresh sb-button-with-icon"
+              onClick={clearQueue}
+              disabled={saving || busy}
             >
+              <ClipboardCheck size={15} aria-hidden="true" />
+              Clear queue
+            </button>
+          </div>
 
-              {/* ========================================
-                  SELECT OR DESELECT FOOD
-              ======================================== */}
+          {results.map((item, index) => {
+            const needsMatch =
+              item.requiresNutritionConfirmation &&
+              item.nutritionMatches?.length > 0 &&
+              item.selectedNutritionIndex === -1;
 
-              <label>
-                <input
-                  type="checkbox"
-                  checked={Boolean(item.checked)}
-                  onChange={(event) =>
-                    updateResult(index, {
-                      checked: event.target.checked,
-                    })
-                  }
-                />
+            return (
+              <article
+                key={index}
+                className={`sb-ocr-result${item.checked ? "" : " unchecked"}`}
+              >
+                <div className="sb-ocr-result-head">
+                  <label className="sb-agency-toggle">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(item.checked)}
+                      onChange={(event) =>
+                        updateResult(index, { checked: event.target.checked })
+                      }
+                    />
+                    Add this food to inventory
+                  </label>
 
-                Add this food to inventory
-              </label>
+                  <div className="sb-inventory-badges">
+                    {item.captureMethod && (
+                      <span className="sb-inventory-status sb-status-none">
+                        {CAPTURE_LABELS[item.captureMethod]}
+                      </span>
+                    )}
 
-              {/* ========================================
-                  FOOD NAME
-              ======================================== */}
+                    {item.confidence !== null && (
+                      <span className="sb-inventory-status sb-status-expiring">
+                        {Math.round(item.confidence * 100)}% CONFIDENCE
+                      </span>
+                    )}
 
-              <div>
-                <label>
-                  Food name
-
-                  <input
-                    type="text"
-                    value={item.name}
-                    onChange={(event) =>
-                      updateResult(index, {
-                        name: event.target.value,
-                      })
-                    }
-                  />
-                </label>
-              </div>
-
-              {/* ========================================
-                  QUANTITY
-              ======================================== */}
-
-              <div>
-                <label>
-                  Quantity
-
-                  <input
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={item.quantity}
-                    onChange={(event) =>
-                      updateResult(index, {
-                        quantity: event.target.value,
-                      })
-                    }
-                  />
-                </label>
-              </div>
-
-              {/* ========================================
-                  WEIGHT
-              ======================================== */}
-
-              <div>
-                <label>
-                  Weight (example: 250 g)
-
-                  <input
-                    type="text"
-                    value={item.weight}
-                    placeholder="Enter weight"
-                    onChange={(event) =>
-                      updateResult(index, {
-                        weight: event.target.value,
-                      })
-                    }
-                  />
-                </label>
-              </div>
-
-              {/* ========================================
-                  SHELF LIFE
-              ======================================== */}
-
-              <div>
-                <label>
-                  Shelf life (days)
-
-                  <input
-                    type="number"
-                    min="0"
-                    value={item.shelfLife}
-                    onChange={(event) =>
-                      updateResult(index, {
-                        shelfLife: event.target.value,
-                      })
-                    }
-                  />
-                </label>
-              </div>
-
-              {/* ========================================
-                  EXPIRATION DATE
-              ======================================== */}
-
-              <div>
-                <label>
-                  Expiration date
-
-                  <input
-                    type="date"
-                    value={item.expirationDate}
-                    onChange={(event) =>
-                      updateResult(index, {
-                        expirationDate: event.target.value,
-                      })
-                    }
-                  />
-                </label>
-              </div>
-
-              {/* ========================================
-                  FOOD CATEGORY
-              ======================================== */}
-
-              <div>
-                <label>
-                  Food category
-
-                  <select
-                    value={item.type}
-                    onChange={(event) =>
-                      updateResult(index, {
-                        type: event.target.value,
-                      })
-                    }
-                  >
-                    {ITEM_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-
-              {/* ========================================
-                  NUTRITION DATABASE MATCHES
-              ======================================== */}
-
-              {item.nutritionMatches?.length > 0 && (
-
-                <div className="sb-nutrition-matches">
-
-                  <h3>
-                    Choose the correct nutrition match
-                  </h3>
-
-                  <p>
-                    Select the food that most closely matches
-                    the photographed item. Nutrition values
-                    will be filled in automatically.
-                  </p>
-
-                  {/* Display up to three matches. */}
-
-                  {item.nutritionMatches
-                    .slice(0, 3)
-                    .map((match, matchIndex) => (
-
-                      <label
-                        key={`${match.name}-${matchIndex}`}
-                        style={{
-                          display: "block",
-                          border: "1px solid #ccc",
-                          borderRadius: "8px",
-                          padding: "12px",
-                          marginBottom: "10px",
-                          cursor: "pointer",
-                        }}
-                      >
-
-                        {/* Select this nutrition match. */}
-
-                        <input
-                          type="radio"
-                          name={`nutrition-match-${index}`}
-                          checked={
-                            item.selectedNutritionIndex === matchIndex
-                          }
-                          onChange={() => {
-
-                            // Current backend results use per100g.
-                            const nutrition = match.per100g || {};
-
-                            // Fill in the editable nutrition fields.
-                            updateResult(index, {
-                              name: match.name || item.name,
-
-                              calories:
-                                nutrition.calories ?? "",
-
-                              protein:
-                                nutrition.protein ?? "",
-
-                              carbs:
-                                nutrition.carbs ?? "",
-
-                              fat:
-                                nutrition.fat ?? "",
-
-                              selectedNutritionIndex: matchIndex,
-                            });
-                          }}
-                        />
-
-                        {/* Food name and brand. */}
-
-                        <strong>
-                          {match.name}
-                        </strong>
-
-                        {match.brand && (
-                          <span>
-                            {" "}— {match.brand}
-                          </span>
-                        )}
-
-                        {/* Nutrition values per 100 grams. */}
-
-                        <div style={{ marginTop: "8px" }}>
-
-                          <strong>
-                            Nutrition per 100 g
-                          </strong>
-
-                          <p>
-                            Calories:{" "}
-                            {match.per100g?.calories ?? "N/A"} kcal
-                          </p>
-
-                          <p>
-                            Protein:{" "}
-                            {match.per100g?.protein ?? "N/A"} g
-                          </p>
-
-                          <p>
-                            Carbohydrates:{" "}
-                            {match.per100g?.carbs ?? "N/A"} g
-                          </p>
-
-                          <p>
-                            Fat:{" "}
-                            {match.per100g?.fat ?? "N/A"} g
-                          </p>
-
-                        </div>
-
-                      </label>
-                    ))}
-
+                    {item.barcode && (
+                      <span className="sb-inventory-status sb-status-ok">
+                        {item.brand ? `${toTitleCase(item.brand)} · ` : ""}
+                        {item.barcode}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              )}
 
-              {/* ========================================
-                  NUTRITION CONFIRMATION WARNING
-              ======================================== */}
+                {/* ----- Item details ----- */}
 
-              {item.requiresNutritionConfirmation &&
-                item.nutritionMatches?.length > 0 &&
-                item.selectedNutritionIndex === -1 && (
+                <div className="sb-inventory-form sb-inventory-form-three">
+                  <label className="sb-inventory-field">
+                    <span>Food name *</span>
+                    <input
+                      type="text"
+                      value={item.name}
+                      onChange={(event) =>
+                        updateResult(index, { name: event.target.value })
+                      }
+                    />
+                  </label>
 
-                  <p role="alert">
-                    Please select the correct nutrition match
-                    before saving this food.
-                  </p>
+                  <label className="sb-inventory-field">
+                    <span>Quantity</span>
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={item.quantity}
+                      onChange={(event) =>
+                        updateResult(index, { quantity: event.target.value })
+                      }
+                    />
+                  </label>
+
+                  <label className="sb-inventory-field">
+                    <span>Food category</span>
+                    <select
+                      value={item.type}
+                      onChange={(event) =>
+                        updateResult(index, { type: event.target.value })
+                      }
+                    >
+                      {ITEM_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="sb-inventory-field">
+                    <span>Weight</span>
+                    <input
+                      type="text"
+                      value={item.weight}
+                      placeholder="e.g. 250 g"
+                      onChange={(event) =>
+                        updateResult(index, { weight: event.target.value })
+                      }
+                    />
+                  </label>
+
+                  <label className="sb-inventory-field">
+                    <span>Shelf life (days)</span>
+                    <input
+                      type="number"
+                      min="0"
+                      value={item.shelfLife}
+                      onChange={(event) =>
+                        updateResult(index, { shelfLife: event.target.value })
+                      }
+                    />
+                  </label>
+
+                  <label className="sb-inventory-field">
+                    <span>Expiration date</span>
+                    <input
+                      type="date"
+                      value={item.expirationDate}
+                      onChange={(event) =>
+                        updateResult(index, { expirationDate: event.target.value })
+                      }
+                    />
+                    {!item.expirationDate && safeNumber(item.shelfLife) > 0 && (
+                      <small className="sb-inventory-hint">
+                        Auto-set to {dateAfterDays(item.shelfLife)} from shelf life
+                      </small>
+                    )}
+                  </label>
+                </div>
+
+                {/* ----- Nutrition database matches ----- */}
+
+                {item.nutritionMatches?.length > 0 && (
+                  <div className="sb-inventory-divider">
+                    <h3 className="sb-inventory-subheading">
+                      Choose the correct nutrition match
+                    </h3>
+
+                    <div className="sb-ocr-matches" role="radiogroup">
+                      {item.nutritionMatches.slice(0, 3).map((match, matchIndex) => {
+                        const selected = item.selectedNutritionIndex === matchIndex;
+
+                        return (
+                          <label
+                            key={`${match.name}-${matchIndex}`}
+                            className={`sb-ocr-match${selected ? " active" : ""}`}
+                          >
+                            <input
+                              type="radio"
+                              name={`nutrition-match-${index}`}
+                              checked={selected}
+                              onChange={() =>
+                                chooseNutritionMatch(index, item, match, matchIndex)
+                              }
+                              className="sr-only"
+                            />
+
+                            <strong>{match.name}</strong>
+                            {match.brand && <small>{match.brand}</small>}
+
+                            <dl className="sb-catalog-macros">
+                              <div><dt>kcal</dt><dd>{match.per100g?.calories ?? "—"}</dd></div>
+                              <div><dt>Protein</dt><dd>{match.per100g?.protein ?? "—"} g</dd></div>
+                              <div><dt>Carbs</dt><dd>{match.per100g?.carbs ?? "—"} g</dd></div>
+                              <div><dt>Fat</dt><dd>{match.per100g?.fat ?? "—"} g</dd></div>
+                            </dl>
+
+                            <span className="sb-inventory-hint">per 100 g</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    {needsMatch && (
+                      <p className="sb-catalog-warning" role="alert">
+                        <AlertTriangle size={14} aria-hidden="true" />
+                        Select the correct nutrition match before saving this food.
+                      </p>
+                    )}
+                  </div>
                 )}
 
-              {/* ========================================
-                  MANUAL NUTRITION INFORMATION
-              ======================================== */}
+                {/* ----- Editable nutrition ----- */}
 
-              <h3>Nutrition information</h3>
+                <div className="sb-inventory-divider">
+                  <h3 className="sb-inventory-subheading">Nutrition information</h3>
+                  <p className="sb-inventory-hint sb-inventory-subtitle-tight">
+                    Editable. Database matches provide values per 100 g.
+                  </p>
 
-              <p>
-                Values below are editable. Database matches
-                currently provide nutrition per 100 grams.
-              </p>
+                  <div className="sb-inventory-form sb-inventory-form-four">
+                    {NUTRITION_FIELDS.map(([field, label]) => (
+                      <label key={field} className="sb-inventory-field">
+                        <span>{label}</span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={item[field]}
+                          onChange={(event) =>
+                            updateResult(index, { [field]: event.target.value })
+                          }
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
 
-              {/* CALORIES */}
-
-              <div>
-                <label>
-                  Calories (kcal)
-
-                  <input
-                    type="number"
-                    min="0"
-                    value={item.calories}
-                    onChange={(event) =>
-                      updateResult(index, {
-                        calories: event.target.value,
-                      })
-                    }
-                  />
-                </label>
-              </div>
-
-              {/* PROTEIN */}
-
-              <div>
-                <label>
-                  Protein (g)
-
-                  <input
-                    type="number"
-                    min="0"
-                    value={item.protein}
-                    onChange={(event) =>
-                      updateResult(index, {
-                        protein: event.target.value,
-                      })
-                    }
-                  />
-                </label>
-              </div>
-
-              {/* CARBOHYDRATES */}
-
-              <div>
-                <label>
-                  Carbohydrates (g)
-
-                  <input
-                    type="number"
-                    min="0"
-                    value={item.carbs}
-                    onChange={(event) =>
-                      updateResult(index, {
-                        carbs: event.target.value,
-                      })
-                    }
-                  />
-                </label>
-              </div>
-
-              {/* FAT */}
-
-              <div>
-                <label>
-                  Fat (g)
-
-                  <input
-                    type="number"
-                    min="0"
-                    value={item.fat}
-                    onChange={(event) =>
-                      updateResult(index, {
-                        fat: event.target.value,
-                      })
-                    }
-                  />
-                </label>
-              </div>
-
-              {/* ========================================
-                  MODEL CONFIDENCE
-              ======================================== */}
-
-              {item.confidence !== null && (
-                <p>
-                  Model confidence:{" "}
-                  {Math.round(item.confidence * 100)}%
-                </p>
+          <div className="sb-inventory-form-actions">
+            <button
+              type="button"
+              className="sb-inventory-submit sb-button-with-icon"
+              onClick={addSelectedToInventory}
+              disabled={saving || busy || selectedCount === 0}
+            >
+              {saving ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Adding to Inventory...
+                </>
+              ) : (
+                <>
+                  <PackagePlus size={16} />
+                  Add {selectedCount} Selected to Inventory
+                </>
               )}
-
-            </div>
-          ))}
-
-          {/* ============================================
-              SAVE SELECTED FOODS
-          ============================================ */}
-
-          <button
-            type="button"
-            onClick={addSelectedToInventory}
-            disabled={saving || busy}
-          >
-            {saving
-              ? "Adding to Inventory..."
-              : "Add Selected Foods to Inventory"}
-          </button>
-
-        </div>
+            </button>
+          </div>
+        </section>
       )}
 
-      {/* ================================================
-          ORIGINAL OCR TEXT
-      ================================================ */}
+
+      {/* ================= RAW OCR TEXT ================= */}
 
       {rawText && (
-        <details className="sb-card">
-
-          <summary>
-            View extracted label text
-          </summary>
-
-          <pre
-            style={{
-              whiteSpace: "pre-wrap",
-              overflowWrap: "anywhere",
-            }}
-          >
-            {rawText}
-          </pre>
-
+        <details className="sb-inventory-card sb-ocr-raw">
+          <summary>View extracted label text</summary>
+          <pre>{rawText}</pre>
         </details>
       )}
 
-      {/* ================================================
-          EXPLANATION
-      ================================================ */}
 
-      <div className="sb-card">
+      {/* ================= TIPS ================= */}
 
-        <h2>How SpaceByte scanning works</h2>
+      <section className="sb-inventory-card">
+        <div className="sb-inventory-section-heading">
+          <div>
+            <h2>How SpaceByte scanning works</h2>
+            <p>
+              Results are suggestions, so verify before saving. The first
+              label or photo scan downloads its model and takes longer.
+            </p>
+          </div>
 
-        <p>
-          Scanning results are suggestions. Always verify
-          food names and nutrition values before saving.
-        </p>
+          <Info color="#b7a0ff" size={22} aria-hidden="true" />
+        </div>
 
-      </div>
+        <ul className="sb-ocr-tips">
+          <li>
+            <ScanText size={18} aria-hidden="true" />
+            <span>
+              <strong>Label scan</strong> reads text with Tesseract and pulls
+              out calories, protein, carbs, and fat.
+            </span>
+          </li>
+          <li>
+            <Camera size={18} aria-hidden="true" />
+            <span>
+              <strong>Photo identification</strong> uses the CLIP model, then
+              looks up the top three nutrition matches.
+            </span>
+          </li>
+          <li>
+            <Info size={18} aria-hidden="true" />
+            <span>
+              <strong>Packaged food with a barcode?</strong> Use Automatic
+              Entry on the Inventory page for an exact USDA product match.
+            </span>
+          </li>
+        </ul>
+      </section>
 
-    </section>
+    </div>
   );
 }

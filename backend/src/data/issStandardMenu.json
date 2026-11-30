@@ -1,0 +1,2397 @@
+{
+ "source": "NASA STEMonstration Classroom Connection: Nutrition, Appendix A - International Space Station Standard Menu Nutritional Data (Documents/ISS Standard Menu.pdf). Values are per package/serving as listed. Allergens are inferred from item names, not listed by NASA.",
+ "omitted": [
+  "Caribbean Chicken (no values in source)",
+  "Milk (no values in source)"
+ ],
+ "items": [
+  {
+   "name": "Almonds",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 45,
+   "calories": 243,
+   "protein": 11,
+   "carbs": 11,
+   "fat": 20,
+   "sodiumMg": 1.67,
+   "allergens": [
+    "Tree nuts"
+   ]
+  },
+  {
+   "name": "Apple Cider",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 28.7,
+   "calories": 112.5,
+   "protein": 0.04,
+   "carbs": 28,
+   "fat": 0,
+   "sodiumMg": 26.6,
+   "allergens": []
+  },
+  {
+   "name": "Apples with Spice",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 143,
+   "calories": 137.28,
+   "protein": 0.4,
+   "carbs": 35.42,
+   "fat": 0,
+   "sodiumMg": 151.29,
+   "allergens": []
+  },
+  {
+   "name": "Applesauce",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 128,
+   "calories": 132,
+   "protein": 0.13,
+   "carbs": 34,
+   "fat": 0.05,
+   "sodiumMg": 9.22,
+   "allergens": []
+  },
+  {
+   "name": "Apricot Cobbler",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 170,
+   "calories": 330,
+   "protein": 2.8,
+   "carbs": 66,
+   "fat": 7.3,
+   "sodiumMg": 79,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Asparagus",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 8.4,
+   "calories": 22,
+   "protein": 3,
+   "carbs": 4,
+   "fat": 0.16,
+   "sodiumMg": 0.9,
+   "allergens": []
+  },
+  {
+   "name": "Baked Beans",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 142,
+   "calories": 158,
+   "protein": 7,
+   "carbs": 37,
+   "fat": 0.65,
+   "sodiumMg": 298,
+   "allergens": []
+  },
+  {
+   "name": "Banana Pudding",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 114,
+   "calories": 124,
+   "protein": 2,
+   "carbs": 27,
+   "fat": 0.8,
+   "sodiumMg": 111,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Barbecued Beef Brisket",
+   "type": "Irradiated",
+   "typeCode": "I",
+   "servingGrams": 118,
+   "calories": 231,
+   "protein": 29,
+   "carbs": 14,
+   "fat": 6.6,
+   "sodiumMg": 514,
+   "allergens": []
+  },
+  {
+   "name": "Beef Fajitas",
+   "type": "Irradiated",
+   "typeCode": "I",
+   "servingGrams": 125,
+   "calories": 187,
+   "protein": 31,
+   "carbs": 8,
+   "fat": 4.8,
+   "sodiumMg": 841,
+   "allergens": []
+  },
+  {
+   "name": "Beef Pattie",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 24,
+   "calories": 89.4,
+   "protein": 13.9,
+   "carbs": 1,
+   "fat": 3.3,
+   "sodiumMg": 272,
+   "allergens": []
+  },
+  {
+   "name": "Beef Steak",
+   "type": "Irradiated",
+   "typeCode": "I",
+   "servingGrams": 100,
+   "calories": 208,
+   "protein": 27,
+   "carbs": 1,
+   "fat": 10.86,
+   "sodiumMg": 492.3,
+   "allergens": []
+  },
+  {
+   "name": "Beef Stew",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 198,
+   "calories": 150.5,
+   "protein": 19.6,
+   "carbs": 12.3,
+   "fat": 4,
+   "sodiumMg": 416.2,
+   "allergens": []
+  },
+  {
+   "name": "Beef Tips w/ Mushrooms",
+   "type": "Irradiated",
+   "typeCode": "I",
+   "servingGrams": 138,
+   "calories": 182.2,
+   "protein": 30.9,
+   "carbs": 7.1,
+   "fat": 5.2,
+   "sodiumMg": 419.9,
+   "allergens": []
+  },
+  {
+   "name": "Berry Medley",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 31,
+   "calories": 105,
+   "protein": 1,
+   "carbs": 27,
+   "fat": 0,
+   "sodiumMg": 1.1,
+   "allergens": []
+  },
+  {
+   "name": "Black Beans",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 170,
+   "calories": 114,
+   "protein": 9,
+   "carbs": 26,
+   "fat": 0.66,
+   "sodiumMg": 271,
+   "allergens": []
+  },
+  {
+   "name": "Blueberry Raspberry Yogurt",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 140,
+   "calories": 120,
+   "protein": 3.5,
+   "carbs": 26,
+   "fat": 0.24,
+   "sodiumMg": 42,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Bran Chex",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 40,
+   "calories": 135,
+   "protein": 5,
+   "carbs": 31,
+   "fat": 0.19,
+   "sodiumMg": 246,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Bread Pudding",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 170,
+   "calories": 219,
+   "protein": 8.8,
+   "carbs": 47,
+   "fat": 0.1,
+   "sodiumMg": 226,
+   "allergens": [
+    "Dairy",
+    "Gluten",
+    "Eggs"
+   ]
+  },
+  {
+   "name": "Breakfast Sausage Links",
+   "type": "Irradiated",
+   "typeCode": "I",
+   "servingGrams": 70,
+   "calories": 155,
+   "protein": 11.71,
+   "carbs": 4.7,
+   "fat": 9.9,
+   "sodiumMg": 614.6,
+   "allergens": []
+  },
+  {
+   "name": "Broccoli au Gratin",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 30,
+   "calories": 124,
+   "protein": 4.8,
+   "carbs": 14,
+   "fat": 7,
+   "sodiumMg": 740.4,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Brown Rice",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 121,
+   "calories": 161,
+   "protein": 3,
+   "carbs": 37,
+   "fat": 0.86,
+   "sodiumMg": 62,
+   "allergens": []
+  },
+  {
+   "name": "Brownie",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 61,
+   "calories": 268,
+   "protein": 2,
+   "carbs": 41,
+   "fat": 10.94,
+   "sodiumMg": 116,
+   "allergens": [
+    "Gluten",
+    "Eggs"
+   ]
+  },
+  {
+   "name": "Butter Cookies",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 34,
+   "calories": 150,
+   "protein": 2,
+   "carbs": 22,
+   "fat": 6,
+   "sodiumMg": 59,
+   "allergens": [
+    "Dairy",
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Butterscotch Pudding",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 114,
+   "calories": 123,
+   "protein": 2,
+   "carbs": 27.3,
+   "fat": 0.82,
+   "sodiumMg": 131.3,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Candied Yams",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 170,
+   "calories": 129,
+   "protein": 0.92,
+   "carbs": 32,
+   "fat": 0.56,
+   "sodiumMg": 264.9,
+   "allergens": []
+  },
+  {
+   "name": "Candy Coated Almonds",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 45,
+   "calories": 230,
+   "protein": 4,
+   "carbs": 27,
+   "fat": 12,
+   "sodiumMg": 18,
+   "allergens": [
+    "Tree nuts"
+   ]
+  },
+  {
+   "name": "Candy Coated Chocolates",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 30,
+   "calories": 141,
+   "protein": 1.5,
+   "carbs": 22,
+   "fat": 5.6,
+   "sodiumMg": 18.3,
+   "allergens": []
+  },
+  {
+   "name": "Candy Coated Peanuts",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 45,
+   "calories": 228,
+   "protein": 5,
+   "carbs": 27,
+   "fat": 12,
+   "sodiumMg": 20,
+   "allergens": [
+    "Peanuts"
+   ]
+  },
+  {
+   "name": "Carrot Coins",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 127,
+   "calories": 42.5,
+   "protein": 1.2,
+   "carbs": 11.6,
+   "fat": 0.53,
+   "sodiumMg": 80,
+   "allergens": []
+  },
+  {
+   "name": "Cashews",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 45,
+   "calories": 265,
+   "protein": 10,
+   "carbs": 13,
+   "fat": 20,
+   "sodiumMg": 4.8,
+   "allergens": [
+    "Tree nuts"
+   ]
+  },
+  {
+   "name": "Cauliflower w/ Cheese",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 16,
+   "calories": 55,
+   "protein": 2.6,
+   "carbs": 9,
+   "fat": 2.3,
+   "sodiumMg": 473,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Cheddar Cheese Spread",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 42.5,
+   "calories": 178,
+   "protein": 5.13,
+   "carbs": 1.53,
+   "fat": 16.8,
+   "sodiumMg": 704.8,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Cheese Grits",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 142,
+   "calories": 121,
+   "protein": 6,
+   "carbs": 20,
+   "fat": 2.4,
+   "sodiumMg": 257,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Cheese Tortellini",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 227,
+   "calories": 216,
+   "protein": 10,
+   "carbs": 46,
+   "fat": 2.25,
+   "sodiumMg": 487,
+   "allergens": [
+    "Dairy",
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Cherry Blueberry Cobbler",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 170,
+   "calories": 306,
+   "protein": 2,
+   "carbs": 58,
+   "fat": 9.35,
+   "sodiumMg": 139.06,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Cherry Drink w/ A/S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 1.1,
+   "calories": 3.94,
+   "protein": 0.05,
+   "carbs": 0.94,
+   "fat": 0,
+   "sodiumMg": 3.94,
+   "allergens": []
+  },
+  {
+   "name": "Chicken Consomme",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 6.7,
+   "calories": 14,
+   "protein": 0.13,
+   "carbs": 2.4,
+   "fat": 0.4,
+   "sodiumMg": 1399,
+   "allergens": []
+  },
+  {
+   "name": "Chicken Fajitas",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 142,
+   "calories": 168.9,
+   "protein": 27.4,
+   "carbs": 9.1,
+   "fat": 4.1,
+   "sodiumMg": 487.4,
+   "allergens": []
+  },
+  {
+   "name": "Chicken in Pouches",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 85,
+   "calories": 90,
+   "protein": 20,
+   "carbs": 0,
+   "fat": 1.5,
+   "sodiumMg": 260,
+   "allergens": []
+  },
+  {
+   "name": "Chicken Noodle Soup",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 227,
+   "calories": 134,
+   "protein": 17.4,
+   "carbs": 14.8,
+   "fat": 1.36,
+   "sodiumMg": 345.7,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Chicken Teriyaki",
+   "type": "Irradiated",
+   "typeCode": "I",
+   "servingGrams": 120,
+   "calories": 150,
+   "protein": 27,
+   "carbs": 8,
+   "fat": 1,
+   "sodiumMg": 1140,
+   "allergens": [
+    "Soy"
+   ]
+  },
+  {
+   "name": "Chicken w/ Corn & Black Beans",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 170,
+   "calories": 127.5,
+   "protein": 14.3,
+   "carbs": 18,
+   "fat": 1.84,
+   "sodiumMg": 212,
+   "allergens": []
+  },
+  {
+   "name": "Chicken w/ Peanut Sauce",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 198,
+   "calories": 214,
+   "protein": 25,
+   "carbs": 18,
+   "fat": 5.56,
+   "sodiumMg": 393.2,
+   "allergens": [
+    "Peanuts"
+   ]
+  },
+  {
+   "name": "Chicken-Pineapple Salad",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 28.4,
+   "calories": 128.1,
+   "protein": 15.5,
+   "carbs": 5.6,
+   "fat": 5.2,
+   "sodiumMg": 136.7,
+   "allergens": []
+  },
+  {
+   "name": "Chipotle Snack Bread",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 57,
+   "calories": 191.5,
+   "protein": 4.6,
+   "carbs": 33.4,
+   "fat": 5.1,
+   "sodiumMg": 379,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Chocolate Breakfast Drink",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 33.7,
+   "calories": 120,
+   "protein": 6.3,
+   "carbs": 24,
+   "fat": 0.4,
+   "sodiumMg": 170.3,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Chocolate Pudding",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 114,
+   "calories": 124,
+   "protein": 2.3,
+   "carbs": 27,
+   "fat": 1,
+   "sodiumMg": 117,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Chocolate Pudding Cake",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 134,
+   "calories": 319,
+   "protein": 5.6,
+   "carbs": 57,
+   "fat": 10,
+   "sodiumMg": 171.1,
+   "allergens": [
+    "Dairy",
+    "Gluten",
+    "Eggs"
+   ]
+  },
+  {
+   "name": "Citrus Fruit Salad",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 142,
+   "calories": 70,
+   "protein": 0.81,
+   "carbs": 17,
+   "fat": 0.14,
+   "sodiumMg": 6.8,
+   "allergens": []
+  },
+  {
+   "name": "Cocoa",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 50.5,
+   "calories": 165.6,
+   "protein": 2.7,
+   "carbs": 43.9,
+   "fat": 1.1,
+   "sodiumMg": 152.2,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Corn",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 37,
+   "calories": 137,
+   "protein": 4.2,
+   "carbs": 27,
+   "fat": 3,
+   "sodiumMg": 189,
+   "allergens": []
+  },
+  {
+   "name": "Cornbread Dressing",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 50,
+   "calories": 195,
+   "protein": 6.7,
+   "carbs": 35,
+   "fat": 4.6,
+   "sodiumMg": 547.8,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Cornflakes",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 40,
+   "calories": 147.6,
+   "protein": 4.5,
+   "carbs": 32.8,
+   "fat": 0.05,
+   "sodiumMg": 210.7,
+   "allergens": []
+  },
+  {
+   "name": "Crackers",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 18,
+   "calories": 82,
+   "protein": 1.3,
+   "carbs": 12,
+   "fat": 3.2,
+   "sodiumMg": 152.2,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Cranapple Dessert",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 177,
+   "calories": 144,
+   "protein": 2.42,
+   "carbs": 29,
+   "fat": 4.1,
+   "sodiumMg": 43.4,
+   "allergens": []
+  },
+  {
+   "name": "Cranberry Peach Drink w/ A/S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 1.2,
+   "calories": 4,
+   "protein": 0.03,
+   "carbs": 1,
+   "fat": 0,
+   "sodiumMg": 36,
+   "allergens": []
+  },
+  {
+   "name": "Crawfish Etouffee",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 198,
+   "calories": 113,
+   "protein": 6.4,
+   "carbs": 18,
+   "fat": 2.34,
+   "sodiumMg": 380.8,
+   "allergens": [
+    "Shellfish"
+   ]
+  },
+  {
+   "name": "Cream of Mushroom Soup",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 27,
+   "calories": 141,
+   "protein": 2.9,
+   "carbs": 12,
+   "fat": 10,
+   "sodiumMg": 852.7,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Creamed Spinach",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 18,
+   "calories": 65,
+   "protein": 3.3,
+   "carbs": 10,
+   "fat": 2,
+   "sodiumMg": 544,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Curry Sauce w/ Vegetables",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 184,
+   "calories": 107,
+   "protein": 1.5,
+   "carbs": 23,
+   "fat": 2.2,
+   "sodiumMg": 287,
+   "allergens": []
+  },
+  {
+   "name": "Decaf. Coffee Black",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 2.5,
+   "calories": 8,
+   "protein": 0.4,
+   "carbs": 1.8,
+   "fat": 0,
+   "sodiumMg": 0.74,
+   "allergens": []
+  },
+  {
+   "name": "Decaf. Coffee w/ A/S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 3,
+   "calories": 11,
+   "protein": 0,
+   "carbs": 2,
+   "fat": 0,
+   "sodiumMg": 3,
+   "allergens": []
+  },
+  {
+   "name": "Decaf. Coffee w/ C & A/S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 6.5,
+   "calories": 30,
+   "protein": 0.1,
+   "carbs": 4,
+   "fat": 1.1,
+   "sodiumMg": 7,
+   "allergens": []
+  },
+  {
+   "name": "Decaf. Coffee w/ C & S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 17,
+   "calories": 72,
+   "protein": 0.4,
+   "carbs": 4,
+   "fat": 1.1,
+   "sodiumMg": 5,
+   "allergens": []
+  },
+  {
+   "name": "Decaf. Coffee w/ Cream",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 6,
+   "calories": 28,
+   "protein": 0.1,
+   "carbs": 4,
+   "fat": 1.1,
+   "sodiumMg": 7,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Decaf. Coffee w/ Sugar",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 13.5,
+   "calories": 53,
+   "protein": 0,
+   "carbs": 14,
+   "fat": 0,
+   "sodiumMg": 3,
+   "allergens": []
+  },
+  {
+   "name": "Dried Apricots",
+   "type": "Intermediate Moisture",
+   "typeCode": "IM",
+   "servingGrams": 62,
+   "calories": 156,
+   "protein": 3.7,
+   "carbs": 38,
+   "fat": 0.16,
+   "sodiumMg": 13,
+   "allergens": []
+  },
+  {
+   "name": "Dried Peaches",
+   "type": "Intermediate Moisture",
+   "typeCode": "IM",
+   "servingGrams": 62,
+   "calories": 131,
+   "protein": 2,
+   "carbs": 35,
+   "fat": 0.15,
+   "sodiumMg": 2,
+   "allergens": []
+  },
+  {
+   "name": "Dried Pears",
+   "type": "Intermediate Moisture",
+   "typeCode": "IM",
+   "servingGrams": 62,
+   "calories": 138,
+   "protein": 2,
+   "carbs": 37,
+   "fat": 0,
+   "sodiumMg": 6.4,
+   "allergens": []
+  },
+  {
+   "name": "Drinking Water Container",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": null,
+   "calories": 0,
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "sodiumMg": 0,
+   "allergens": []
+  },
+  {
+   "name": "Fiesta Chicken",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 227,
+   "calories": 220,
+   "protein": 23,
+   "carbs": 16,
+   "fat": 8.8,
+   "sodiumMg": 700.8,
+   "allergens": []
+  },
+  {
+   "name": "Fruit Cocktail",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 128,
+   "calories": 81,
+   "protein": 0,
+   "carbs": 21,
+   "fat": 0,
+   "sodiumMg": 35,
+   "allergens": []
+  },
+  {
+   "name": "Granola",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 80,
+   "calories": 313,
+   "protein": 10.42,
+   "carbs": 58,
+   "fat": 6,
+   "sodiumMg": 173,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Granola Bar",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 28,
+   "calories": 120,
+   "protein": 1.4,
+   "carbs": 20,
+   "fat": 4.2,
+   "sodiumMg": 51,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Granola w/ Blueberries",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 57,
+   "calories": 230,
+   "protein": 7,
+   "carbs": 39,
+   "fat": 7.3,
+   "sodiumMg": 318.5,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Granola w/ Raisins",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 80,
+   "calories": 315,
+   "protein": 10,
+   "carbs": 57,
+   "fat": 7,
+   "sodiumMg": 181,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Grape Drink",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 17,
+   "calories": 66.3,
+   "protein": 0,
+   "carbs": 16.6,
+   "fat": 0,
+   "sodiumMg": 0.2,
+   "allergens": []
+  },
+  {
+   "name": "Grape Drink w/ A/S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 1.2,
+   "calories": 4,
+   "protein": 0.05,
+   "carbs": 1,
+   "fat": 0,
+   "sodiumMg": 7.6,
+   "allergens": []
+  },
+  {
+   "name": "Grape Jelly",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 28,
+   "calories": 75,
+   "protein": 0,
+   "carbs": 19,
+   "fat": 0,
+   "sodiumMg": 5,
+   "allergens": []
+  },
+  {
+   "name": "Grapefruit Drink",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 35,
+   "calories": 119.7,
+   "protein": 1.5,
+   "carbs": 28.4,
+   "fat": 0.01,
+   "sodiumMg": 11.8,
+   "allergens": []
+  },
+  {
+   "name": "Green Beans w/ Mushrooms",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 10,
+   "calories": 22,
+   "protein": 1.8,
+   "carbs": 7,
+   "fat": 0.2,
+   "sodiumMg": 178,
+   "allergens": []
+  },
+  {
+   "name": "Green Tea",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 2,
+   "calories": 0,
+   "protein": 0,
+   "carbs": 0,
+   "fat": 0,
+   "sodiumMg": 0,
+   "allergens": []
+  },
+  {
+   "name": "Green Tea w/ Sugar",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 18,
+   "calories": 71,
+   "protein": 0,
+   "carbs": 18,
+   "fat": 0,
+   "sodiumMg": 1.6,
+   "allergens": []
+  },
+  {
+   "name": "Grilled Pork Chop",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 142,
+   "calories": 261,
+   "protein": 32.5,
+   "carbs": 3.7,
+   "fat": 13,
+   "sodiumMg": 281,
+   "allergens": []
+  },
+  {
+   "name": "Grits w/ Butter",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 34.5,
+   "calories": 117,
+   "protein": 2.3,
+   "carbs": 27,
+   "fat": 0.3,
+   "sodiumMg": 509.2,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Homestyle Potatoes",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 142,
+   "calories": 160,
+   "protein": 3.5,
+   "carbs": 30,
+   "fat": 6,
+   "sodiumMg": 225,
+   "allergens": []
+  },
+  {
+   "name": "Hot and Sour Soup",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 170,
+   "calories": 54.4,
+   "protein": 7.8,
+   "carbs": 9.8,
+   "fat": 0.99,
+   "sodiumMg": 299.5,
+   "allergens": []
+  },
+  {
+   "name": "Italian Vegetables",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 20,
+   "calories": 92,
+   "protein": 2.1,
+   "carbs": 10.14,
+   "fat": 5.93,
+   "sodiumMg": 250,
+   "allergens": []
+  },
+  {
+   "name": "Kona Coffee Black",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 1.5,
+   "calories": 4.3,
+   "protein": 0.2,
+   "carbs": 1,
+   "fat": 0,
+   "sodiumMg": 0.2,
+   "allergens": []
+  },
+  {
+   "name": "Kona Coffee w/ A/S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 2,
+   "calories": 6,
+   "protein": 0.3,
+   "carbs": 1.4,
+   "fat": 0,
+   "sodiumMg": 0.71,
+   "allergens": []
+  },
+  {
+   "name": "Kona Coffee w/ C & A/S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 5.5,
+   "calories": 18,
+   "protein": 0.3,
+   "carbs": 4.6,
+   "fat": 0,
+   "sodiumMg": 3.8,
+   "allergens": []
+  },
+  {
+   "name": "Kona Coffee w/ C&S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 16,
+   "calories": 68,
+   "protein": 0.1,
+   "carbs": 14,
+   "fat": 1.1,
+   "sodiumMg": 9,
+   "allergens": []
+  },
+  {
+   "name": "Kona Coffee w/ Cream",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 5,
+   "calories": 16,
+   "protein": 0.3,
+   "carbs": 4,
+   "fat": 0,
+   "sodiumMg": 3,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Kona Coffee w/ Sugar",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 12.5,
+   "calories": 49,
+   "protein": 0,
+   "carbs": 12,
+   "fat": 0,
+   "sodiumMg": 5,
+   "allergens": []
+  },
+  {
+   "name": "Lasagna with Meat",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 227,
+   "calories": 202,
+   "protein": 20,
+   "carbs": 31.7,
+   "fat": 5.4,
+   "sodiumMg": 788,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Lemon Curd Cake",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 130,
+   "calories": 460,
+   "protein": 4,
+   "carbs": 76,
+   "fat": 16.2,
+   "sodiumMg": 243,
+   "allergens": [
+    "Gluten",
+    "Eggs"
+   ]
+  },
+  {
+   "name": "Lemon Meringue Pudding",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 117,
+   "calories": 140,
+   "protein": 2,
+   "carbs": 28,
+   "fat": 2,
+   "sodiumMg": 140,
+   "allergens": [
+    "Dairy",
+    "Eggs"
+   ]
+  },
+  {
+   "name": "Lemonade",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 21,
+   "calories": 81,
+   "protein": 0,
+   "carbs": 20,
+   "fat": 0,
+   "sodiumMg": 30,
+   "allergens": []
+  },
+  {
+   "name": "Lemonade w/ A/S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 1.9,
+   "calories": 7,
+   "protein": 0.04,
+   "carbs": 1.7,
+   "fat": 0,
+   "sodiumMg": 14,
+   "allergens": []
+  },
+  {
+   "name": "Lemon-Lime Drink",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 16,
+   "calories": 62,
+   "protein": 0,
+   "carbs": 16,
+   "fat": 0,
+   "sodiumMg": 132,
+   "allergens": []
+  },
+  {
+   "name": "Macadamia Nuts",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 45,
+   "calories": 308,
+   "protein": 3.6,
+   "carbs": 11,
+   "fat": 29,
+   "sodiumMg": 4.14,
+   "allergens": [
+    "Tree nuts"
+   ]
+  },
+  {
+   "name": "Macaroni & Cheese",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 40,
+   "calories": 194,
+   "protein": 8.5,
+   "carbs": 20,
+   "fat": 9.23,
+   "sodiumMg": 643.6,
+   "allergens": [
+    "Dairy",
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Mango Peach Smoothie",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 50,
+   "calories": 200,
+   "protein": 1.3,
+   "carbs": 46,
+   "fat": 1.2,
+   "sodiumMg": 57,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Maple Muffin Top",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 62,
+   "calories": 250,
+   "protein": 3,
+   "carbs": 30,
+   "fat": 13,
+   "sodiumMg": 230,
+   "allergens": [
+    "Gluten",
+    "Eggs"
+   ]
+  },
+  {
+   "name": "Mashed Potatoes",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 22,
+   "calories": 71,
+   "protein": 2,
+   "carbs": 16,
+   "fat": 0.9,
+   "sodiumMg": 331,
+   "allergens": []
+  },
+  {
+   "name": "Meatloaf",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 119,
+   "calories": 177.3,
+   "protein": 17.3,
+   "carbs": 16.4,
+   "fat": 4.7,
+   "sodiumMg": 698.6,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Mexican Scrambled Eggs",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 36,
+   "calories": 202,
+   "protein": 14,
+   "carbs": 7,
+   "fat": 13.5,
+   "sodiumMg": 345.7,
+   "allergens": [
+    "Eggs"
+   ]
+  },
+  {
+   "name": "Minestrone Soup",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 227,
+   "calories": 84,
+   "protein": 3.09,
+   "carbs": 16.3,
+   "fat": 2,
+   "sodiumMg": 251.3,
+   "allergens": []
+  },
+  {
+   "name": "Mixed Vegetables",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 113,
+   "calories": 57,
+   "protein": 3.4,
+   "carbs": 12.5,
+   "fat": 1.3,
+   "sodiumMg": 47,
+   "allergens": []
+  },
+  {
+   "name": "Noodles & Chicken",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 28,
+   "calories": 105,
+   "protein": 4.2,
+   "carbs": 18.9,
+   "fat": 1.7,
+   "sodiumMg": 552.7,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Nut & Fruit Granola Bar",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 35,
+   "calories": 135,
+   "protein": 2.9,
+   "carbs": 24,
+   "fat": 3.9,
+   "sodiumMg": 90.23,
+   "allergens": [
+    "Gluten",
+    "Tree nuts"
+   ]
+  },
+  {
+   "name": "Oatmeal w/ Brown Sugar",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 46.1,
+   "calories": 170,
+   "protein": 5,
+   "carbs": 35,
+   "fat": 1.8,
+   "sodiumMg": 233,
+   "allergens": []
+  },
+  {
+   "name": "Oatmeal w/ Raisins & Spice",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 47.2,
+   "calories": 162,
+   "protein": 3.2,
+   "carbs": 38,
+   "fat": 0.9,
+   "sodiumMg": 307,
+   "allergens": []
+  },
+  {
+   "name": "Orange Drink",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 11.9,
+   "calories": 43,
+   "protein": 0.02,
+   "carbs": 11,
+   "fat": 0,
+   "sodiumMg": 2.4,
+   "allergens": []
+  },
+  {
+   "name": "Orange Drink w/ A/S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 2.3,
+   "calories": 7,
+   "protein": 0.06,
+   "carbs": 2,
+   "fat": 0,
+   "sodiumMg": 3.4,
+   "allergens": []
+  },
+  {
+   "name": "Orange Juice",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 35,
+   "calories": 123.6,
+   "protein": 1.6,
+   "carbs": 29.2,
+   "fat": 0,
+   "sodiumMg": 8.3,
+   "allergens": []
+  },
+  {
+   "name": "Orange-Grapefruit Drink",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 19.9,
+   "calories": 73,
+   "protein": 0.5,
+   "carbs": 18,
+   "fat": 0,
+   "sodiumMg": 25,
+   "allergens": []
+  },
+  {
+   "name": "Orange-Mango Drink",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 8.9,
+   "calories": 32,
+   "protein": 0.03,
+   "carbs": 8,
+   "fat": 0,
+   "sodiumMg": 10,
+   "allergens": []
+  },
+  {
+   "name": "Orange-Pineapple Drink",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 8.9,
+   "calories": 30,
+   "protein": 0,
+   "carbs": 8,
+   "fat": 0,
+   "sodiumMg": 10,
+   "allergens": []
+  },
+  {
+   "name": "Pasta w/ Pesto Sauce",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 114,
+   "calories": 124,
+   "protein": 7,
+   "carbs": 25,
+   "fat": 0.5,
+   "sodiumMg": 337,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Pasta w/ Shrimp",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 40,
+   "calories": 135.6,
+   "protein": 10.5,
+   "carbs": 23,
+   "fat": 0.74,
+   "sodiumMg": 581,
+   "allergens": [
+    "Gluten",
+    "Shellfish"
+   ]
+  },
+  {
+   "name": "Peach-Apricot Drink",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 26.9,
+   "calories": 104,
+   "protein": 0,
+   "carbs": 26,
+   "fat": 0,
+   "sodiumMg": 0.35,
+   "allergens": []
+  },
+  {
+   "name": "Peaches",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 153,
+   "calories": 75,
+   "protein": 0.64,
+   "carbs": 20,
+   "fat": 0.11,
+   "sodiumMg": 6.9,
+   "allergens": []
+  },
+  {
+   "name": "Peanut Butter",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 32,
+   "calories": 205,
+   "protein": 8,
+   "carbs": 5.5,
+   "fat": 17,
+   "sodiumMg": 2.4,
+   "allergens": [
+    "Peanuts"
+   ]
+  },
+  {
+   "name": "Peanuts",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 45,
+   "calories": 274,
+   "protein": 13,
+   "carbs": 7.5,
+   "fat": 22,
+   "sodiumMg": 0.54,
+   "allergens": [
+    "Peanuts"
+   ]
+  },
+  {
+   "name": "Pears",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 128,
+   "calories": 61,
+   "protein": 0.24,
+   "carbs": 15,
+   "fat": 0.12,
+   "sodiumMg": 3.5,
+   "allergens": []
+  },
+  {
+   "name": "Pineapple",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 128,
+   "calories": 91,
+   "protein": 0.5,
+   "carbs": 23.8,
+   "fat": 0.04,
+   "sodiumMg": 63.5,
+   "allergens": []
+  },
+  {
+   "name": "Pineapple Drink",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 4.9,
+   "calories": 17,
+   "protein": 0.06,
+   "carbs": 4,
+   "fat": 0.06,
+   "sodiumMg": 5.8,
+   "allergens": []
+  },
+  {
+   "name": "Potato Medley",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 142,
+   "calories": 139,
+   "protein": 2.4,
+   "carbs": 30.2,
+   "fat": 2.8,
+   "sodiumMg": 73.3,
+   "allergens": []
+  },
+  {
+   "name": "Potato Soup",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 234,
+   "calories": 124,
+   "protein": 3.9,
+   "carbs": 22,
+   "fat": 3.5,
+   "sodiumMg": 325.5,
+   "allergens": []
+  },
+  {
+   "name": "Potatoes au Gratin",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 30,
+   "calories": 141,
+   "protein": 4,
+   "carbs": 16,
+   "fat": 7,
+   "sodiumMg": 606,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Red Beans & Rice",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 227,
+   "calories": 159,
+   "protein": 10,
+   "carbs": 36,
+   "fat": 0.45,
+   "sodiumMg": 292.4,
+   "allergens": []
+  },
+  {
+   "name": "Rhubarb Applesauce",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 142,
+   "calories": 56.8,
+   "protein": 0.64,
+   "carbs": 15.5,
+   "fat": 0.23,
+   "sodiumMg": 6,
+   "allergens": []
+  },
+  {
+   "name": "Rice & Chicken",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 34,
+   "calories": 154,
+   "protein": 3.5,
+   "carbs": 22,
+   "fat": 5.8,
+   "sodiumMg": 595,
+   "allergens": []
+  },
+  {
+   "name": "Rice Pilaf",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 25,
+   "calories": 103,
+   "protein": 2,
+   "carbs": 20,
+   "fat": 1.8,
+   "sodiumMg": 369,
+   "allergens": []
+  },
+  {
+   "name": "Rice Pudding",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 38.5,
+   "calories": 142,
+   "protein": 3,
+   "carbs": 31,
+   "fat": 0.8,
+   "sodiumMg": 95,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Rice w/ Butter",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 115,
+   "calories": 168,
+   "protein": 3.2,
+   "carbs": 34,
+   "fat": 2.7,
+   "sodiumMg": 180,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Salmon",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 74,
+   "calories": 85,
+   "protein": 16,
+   "carbs": 1.74,
+   "fat": 1.5,
+   "sodiumMg": 372,
+   "allergens": [
+    "Fish"
+   ]
+  },
+  {
+   "name": "Sausage Pattie",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 18,
+   "calories": 127,
+   "protein": 4.5,
+   "carbs": 0.5,
+   "fat": 12,
+   "sodiumMg": 292,
+   "allergens": []
+  },
+  {
+   "name": "Scrambled Eggs",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 34.5,
+   "calories": 183,
+   "protein": 13,
+   "carbs": 6,
+   "fat": 12,
+   "sodiumMg": 333.3,
+   "allergens": [
+    "Eggs"
+   ]
+  },
+  {
+   "name": "Seafood Gumbo",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 198,
+   "calories": 129,
+   "protein": 13,
+   "carbs": 10.55,
+   "fat": 4.5,
+   "sodiumMg": 293,
+   "allergens": [
+    "Shellfish"
+   ]
+  },
+  {
+   "name": "Seasoned Scrambled Eggs",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 35,
+   "calories": 187,
+   "protein": 13,
+   "carbs": 6.3,
+   "fat": 13,
+   "sodiumMg": 401.6,
+   "allergens": [
+    "Eggs"
+   ]
+  },
+  {
+   "name": "Shortbread Cookies",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 29,
+   "calories": 139,
+   "protein": 1.4,
+   "carbs": 20,
+   "fat": 6,
+   "sodiumMg": 111,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Shrimp Cocktail",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 35,
+   "calories": 117.95,
+   "protein": 14.14,
+   "carbs": 13.74,
+   "fat": 0.7,
+   "sodiumMg": 705.25,
+   "allergens": [
+    "Shellfish"
+   ]
+  },
+  {
+   "name": "Shrimp Fried Rice",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 32,
+   "calories": 114.56,
+   "protein": 11.54,
+   "carbs": 15.91,
+   "fat": 0.54,
+   "sodiumMg": 413.4,
+   "allergens": [
+    "Shellfish"
+   ]
+  },
+  {
+   "name": "Smoked Turkey",
+   "type": "Irradiated",
+   "typeCode": "I",
+   "servingGrams": 90,
+   "calories": 108,
+   "protein": 19,
+   "carbs": 0.44,
+   "fat": 3,
+   "sodiumMg": 757,
+   "allergens": []
+  },
+  {
+   "name": "Southwestern Corn",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 170,
+   "calories": 124.1,
+   "protein": 3.98,
+   "carbs": 26.33,
+   "fat": 1.48,
+   "sodiumMg": 245.82,
+   "allergens": []
+  },
+  {
+   "name": "Split Pea Soup",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 227,
+   "calories": 180,
+   "protein": 14,
+   "carbs": 33,
+   "fat": 1.23,
+   "sodiumMg": 283,
+   "allergens": []
+  },
+  {
+   "name": "Strawberries",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 28,
+   "calories": 89,
+   "protein": 1,
+   "carbs": 23,
+   "fat": 0,
+   "sodiumMg": 7,
+   "allergens": []
+  },
+  {
+   "name": "Strawberry Drink",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 5.6,
+   "calories": 19,
+   "protein": 0,
+   "carbs": 4.6,
+   "fat": 0,
+   "sodiumMg": 13,
+   "allergens": []
+  },
+  {
+   "name": "Sweet & Sour Chicken",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 36,
+   "calories": 144,
+   "protein": 21,
+   "carbs": 11,
+   "fat": 2,
+   "sodiumMg": 223.7,
+   "allergens": []
+  },
+  {
+   "name": "Sweet & Sour Pork",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 198,
+   "calories": 178,
+   "protein": 8.2,
+   "carbs": 30.7,
+   "fat": 3.4,
+   "sodiumMg": 519.2,
+   "allergens": []
+  },
+  {
+   "name": "Tea",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 1,
+   "calories": 2.57,
+   "protein": 0.2,
+   "carbs": 0.63,
+   "fat": 0,
+   "sodiumMg": 0.5,
+   "allergens": []
+  },
+  {
+   "name": "Tea w/ Cream & Sugar",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 10.7,
+   "calories": 41,
+   "protein": 0.19,
+   "carbs": 10,
+   "fat": 0.05,
+   "sodiumMg": 2.5,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Tea w/ Lemon & A/S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 2,
+   "calories": 7,
+   "protein": 0.1,
+   "carbs": 1.7,
+   "fat": 0,
+   "sodiumMg": 0.6,
+   "allergens": []
+  },
+  {
+   "name": "Tea w/ Lemon & Sugar",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 21,
+   "calories": 84,
+   "protein": 0,
+   "carbs": 21,
+   "fat": 0,
+   "sodiumMg": 1.9,
+   "allergens": []
+  },
+  {
+   "name": "Tea w/ Sugar",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 13.5,
+   "calories": 53,
+   "protein": 0.15,
+   "carbs": 13,
+   "fat": 0,
+   "sodiumMg": 0.4,
+   "allergens": []
+  },
+  {
+   "name": "Tea with A/S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 1.5,
+   "calories": 5,
+   "protein": 0.2,
+   "carbs": 1,
+   "fat": 0,
+   "sodiumMg": 4,
+   "allergens": []
+  },
+  {
+   "name": "Tea with Cream",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 2.7,
+   "calories": 22,
+   "protein": 0.3,
+   "carbs": 3,
+   "fat": 1.1,
+   "sodiumMg": 6,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Tea with Lemon",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 1.4,
+   "calories": 5,
+   "protein": 0.04,
+   "carbs": 1.2,
+   "fat": 0,
+   "sodiumMg": 1.4,
+   "allergens": []
+  },
+  {
+   "name": "Teriyaki Beef Steak",
+   "type": "Irradiated",
+   "typeCode": "I",
+   "servingGrams": 120,
+   "calories": 234,
+   "protein": 39,
+   "carbs": 4,
+   "fat": 6.8,
+   "sodiumMg": 863,
+   "allergens": [
+    "Soy"
+   ]
+  },
+  {
+   "name": "Teriyaki Chicken",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 37,
+   "calories": 142,
+   "protein": 23,
+   "carbs": 9,
+   "fat": 1.8,
+   "sodiumMg": 977.2,
+   "allergens": [
+    "Soy"
+   ]
+  },
+  {
+   "name": "Teriyaki Vegetables",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 18.5,
+   "calories": 47,
+   "protein": 3.7,
+   "carbs": 11,
+   "fat": 0.12,
+   "sodiumMg": 633,
+   "allergens": [
+    "Soy"
+   ]
+  },
+  {
+   "name": "Tofu w/ Hoisin Sauce",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 142,
+   "calories": 125,
+   "protein": 12,
+   "carbs": 17.8,
+   "fat": 1.5,
+   "sodiumMg": 660.4,
+   "allergens": [
+    "Soy"
+   ]
+  },
+  {
+   "name": "Tofu w/ Hot Mustard Sauce",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 135,
+   "calories": 111,
+   "protein": 11,
+   "carbs": 15,
+   "fat": 1.4,
+   "sodiumMg": 197,
+   "allergens": [
+    "Soy"
+   ]
+  },
+  {
+   "name": "Tomato Basil Soup",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 170,
+   "calories": 54.4,
+   "protein": 2.4,
+   "carbs": 8.9,
+   "fat": 1.9,
+   "sodiumMg": 535.3,
+   "allergens": []
+  },
+  {
+   "name": "Tomatoes & Artichokes",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 15,
+   "calories": 44.7,
+   "protein": 2.1,
+   "carbs": 8.84,
+   "fat": 1.3,
+   "sodiumMg": 340.5,
+   "allergens": []
+  },
+  {
+   "name": "Tomatoes & Eggplant",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 170,
+   "calories": 65,
+   "protein": 1.7,
+   "carbs": 10,
+   "fat": 3.8,
+   "sodiumMg": 582,
+   "allergens": []
+  },
+  {
+   "name": "Tortillas",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 60,
+   "calories": 189,
+   "protein": 5,
+   "carbs": 34,
+   "fat": 4,
+   "sodiumMg": 421,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Trail Mix",
+   "type": "Intermediate Moisture",
+   "typeCode": "IM",
+   "servingGrams": 50,
+   "calories": 215,
+   "protein": 4,
+   "carbs": 33,
+   "fat": 8.6,
+   "sodiumMg": 29,
+   "allergens": [
+    "Tree nuts"
+   ]
+  },
+  {
+   "name": "Tropical Fruit Salad",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 142,
+   "calories": 81,
+   "protein": 0.37,
+   "carbs": 21,
+   "fat": 0.08,
+   "sodiumMg": 12,
+   "allergens": []
+  },
+  {
+   "name": "Tropical Punch",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 25,
+   "calories": 97,
+   "protein": 0,
+   "carbs": 24,
+   "fat": 0,
+   "sodiumMg": 1.7,
+   "allergens": []
+  },
+  {
+   "name": "Tropical Punch w/ A/S",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 1.5,
+   "calories": 5,
+   "protein": 0.06,
+   "carbs": 1.26,
+   "fat": 0,
+   "sodiumMg": 13,
+   "allergens": []
+  },
+  {
+   "name": "Tuna",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 74,
+   "calories": 79,
+   "protein": 17,
+   "carbs": 2,
+   "fat": 0,
+   "sodiumMg": 118,
+   "allergens": [
+    "Fish"
+   ]
+  },
+  {
+   "name": "Tuna Salad Spread",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 85,
+   "calories": 100,
+   "protein": 13,
+   "carbs": 4,
+   "fat": 3,
+   "sodiumMg": 410,
+   "allergens": [
+    "Fish"
+   ]
+  },
+  {
+   "name": "Turkey Tetrazzini",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 27,
+   "calories": 117,
+   "protein": 8.6,
+   "carbs": 12,
+   "fat": 4.2,
+   "sodiumMg": 367,
+   "allergens": [
+    "Dairy",
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Vanilla Breakfast Drink",
+   "type": "Beverage",
+   "typeCode": "B",
+   "servingGrams": 38.8,
+   "calories": 136,
+   "protein": 7.5,
+   "carbs": 27,
+   "fat": 0,
+   "sodiumMg": 168.3,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Vanilla Pudding",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 114,
+   "calories": 128,
+   "protein": 2,
+   "carbs": 29,
+   "fat": 0.63,
+   "sodiumMg": 156,
+   "allergens": [
+    "Dairy"
+   ]
+  },
+  {
+   "name": "Vegetable Quiche",
+   "type": "Rehydratable",
+   "typeCode": "R",
+   "servingGrams": 50,
+   "calories": 271,
+   "protein": 15.5,
+   "carbs": 13,
+   "fat": 18,
+   "sodiumMg": 462,
+   "allergens": [
+    "Dairy",
+    "Gluten",
+    "Eggs"
+   ]
+  },
+  {
+   "name": "Vegetarian Vegetable Soup",
+   "type": "Thermostabilized",
+   "typeCode": "T",
+   "servingGrams": 227,
+   "calories": 95,
+   "protein": 2,
+   "carbs": 23,
+   "fat": 0.3,
+   "sodiumMg": 389,
+   "allergens": []
+  },
+  {
+   "name": "Waffles",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 43,
+   "calories": 208,
+   "protein": 3,
+   "carbs": 23,
+   "fat": 12,
+   "sodiumMg": 100,
+   "allergens": [
+    "Gluten",
+    "Eggs"
+   ]
+  },
+  {
+   "name": "Wheat Flat Bread",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 57,
+   "calories": 194,
+   "protein": 5,
+   "carbs": 33,
+   "fat": 5,
+   "sodiumMg": 381,
+   "allergens": [
+    "Gluten"
+   ]
+  },
+  {
+   "name": "Yogurt Covered Granola Bar",
+   "type": "Natural Form",
+   "typeCode": "NF",
+   "servingGrams": 35,
+   "calories": 159,
+   "protein": 3.9,
+   "carbs": 20,
+   "fat": 7.5,
+   "sodiumMg": 125.5,
+   "allergens": [
+    "Dairy",
+    "Gluten"
+   ]
+  }
+ ]
+}

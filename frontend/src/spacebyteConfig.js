@@ -38,7 +38,13 @@ export const CREW = {
   size: 4,
 
   // Current mission day displayed in the dashboard and planner.
+  // Fallback only; the mission clock calculates the live day
+  // from missionStart below.
   missionDay: 112,
+
+  // Mission start (GMT). Mission day 1 begins at this time.
+  // Change this to set the mission clock.
+  missionStart: "2026-08-10T00:00:00Z",
 
   // Crew member information used for visual identification.
   // Initials and colors can be displayed in crew avatars.

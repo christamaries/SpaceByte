@@ -50,6 +50,12 @@ import "../spacebyte-ui.css";
 // does not return a valid calorie target.
 const DEFAULT_TARGET = 2800;
 
+// Card caption: "Daily target: 98 g" when a personal target
+// exists, otherwise the general description.
+function targetText(target, fallback) {
+  return Number(target) > 0 ? `Daily target: ${Math.round(target)} g` : fallback;
+}
+
 /*
 ===========================================================
  FORMAT NUMBER
@@ -236,6 +242,9 @@ export default function Nutrition({ user }) {
         // Store the calorie percentage returned by the backend.
         caloriePercentage:
           Number(result?.caloriePercentage) || 0,
+
+        // Personal protein/carb/fat targets from Crew Health.
+        targets: result?.targets || null,
       });
 
     } catch (err) {
@@ -473,7 +482,7 @@ export default function Nutrition({ user }) {
               value={nutrition.protein}
               unit="g"
               icon="✦"
-              description="Supports muscle maintenance"
+              description={targetText(nutrition.targets?.protein, "Supports muscle maintenance")}
             />
 
             {/* Carbohydrate total */}
@@ -482,7 +491,7 @@ export default function Nutrition({ user }) {
               value={nutrition.carbs}
               unit="g"
               icon="◈"
-              description="A source of daily energy"
+              description={targetText(nutrition.targets?.carbs, "A source of daily energy")}
             />
 
             {/* Fat total */}
@@ -491,7 +500,7 @@ export default function Nutrition({ user }) {
               value={nutrition.fat}
               unit="g"
               icon="◎"
-              description="Helps support normal body functions"
+              description={targetText(nutrition.targets?.fat, "Helps support normal body functions")}
             />
           </div>
 
@@ -509,7 +518,10 @@ export default function Nutrition({ user }) {
               Nutrition totals are calculated from foods recorded
               as consumed. Inventory items that have not been
               logged as eaten are not included. Nutrient totals
-              depend on the serving values stored for each food.
+              depend on the serving values stored for each food.{" "}
+              {nutrition.targets?.personalized
+                ? "Your targets are calculated from your Crew Health profile."
+                : "These are the default crew targets. Add your height and weight on the Crew Health page to personalize them."}
             </p>
           </div>
         </>

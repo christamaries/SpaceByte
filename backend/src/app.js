@@ -243,6 +243,16 @@ app.use("/food-lookup", foodLookupRoutes);
 
 
 // ================================================
+//                 MISSION ROUTES
+// ================================================
+
+// Shared mission plan: start/end dates and timeline events
+// (crew handovers, resupply, refueling, EVAs).
+// Base URL: http://localhost:5001/missions
+app.use("/missions", require("./routes/missionRoutes"));
+
+
+// ================================================
 //                  HEALTH CHECK
 // ================================================
 

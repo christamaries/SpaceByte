@@ -31,6 +31,10 @@
 // Import the Firestore database connection.
 const { db } = require("../config/firebase");
 
+// Crew Health allergy/condition checks and inventory status.
+const { getHealthContext, withConflicts } = require("./healthService");
+const { getFoodStatus } = require("./inventoryService");
+
 
 // ==========================================
 //        GET FOOD RECOMMENDATIONS
@@ -48,84 +52,16 @@ const { db } = require("../config/firebase");
  */
 async function getRecommendations(userId) {
 
-  // ----------------------------------------
-  // 1. RETRIEVE THE USER'S PROFILE
-  // ----------------------------------------
+  // Crew Health data: saved allergies and preferences, plus
+  // allergens implied by medical conditions (for example
+  // celiac disease -> Gluten), and personal targets.
+  const health = await getHealthContext(userId);
 
-  // Find the user's profile document using their Firebase UID.
-  // The UID identifies the user's document in the users collection.
-  const userDoc =
-    await db
-      .collection("users")
-      .doc(userId)
-      .get();
-
-
-  // ----------------------------------------
-  // 2. RETRIEVE FOOD INVENTORY
-  // ----------------------------------------
-
-  // Read all documents in the inventory collection.
-  //
-  // IMPORTANT:
-  // This query currently retrieves inventory belonging to
-  // every user because it does not filter by userId.
-  //
-  // If inventory belongs to individual users, this query
-  // must be updated to retrieve only the authenticated
-  // user's inventory.
   const inventorySnapshot =
     await db
       .collection("inventory")
       .get();
 
-
-  // ----------------------------------------
-  // 3. READ USER PREFERENCES
-  // ----------------------------------------
-
-  // Use the saved profile if it exists.
-  // Otherwise, use an empty object so a missing profile
-  // does not cause an immediate error.
-  const user =
-    userDoc.exists
-      ? userDoc.data()
-      : {};
-
-
-  // Read the user's allergy list.
-  //
-  // Example:
-  // allergies = ["peanuts", "shellfish"]
-  //
-  // Use an empty array if no allergies are saved.
-  const allergies =
-    Array.isArray(user.allergies)
-      ? user.allergies
-      : [];
-
-
-  // Read the user's dietary restrictions.
-  //
-  // Example:
-  // restrictions = ["vegetarian"]
-  //
-  // Use an empty array if no restrictions are saved.
-  const restrictions =
-    Array.isArray(user.dietaryRestrictions)
-      ? user.dietaryRestrictions
-      : [];
-
-
-  // ----------------------------------------
-  // 4. CONVERT FIRESTORE DOCUMENTS TO OBJECTS
-  // ----------------------------------------
-
-  // Convert each Firestore inventory document into
-  // a regular JavaScript object.
-  //
-  // Include the Firestore document ID as the food's id.
-  // The frontend can use this ID to identify individual foods.
   const foods =
     inventorySnapshot.docs.map(
       doc => ({
@@ -134,116 +70,31 @@ async function getRecommendations(userId) {
       })
     );
 
+  // Per-meal carbohydrate limit (set for diabetes).
+  const carbLimit = health.targets.perMealCarbLimit;
 
-  // ----------------------------------------
-  // 5. REMOVE UNAVAILABLE FOODS
-  // ----------------------------------------
+  return withConflicts(foods, health.effectiveRestrictions)
 
-  // Keep foods whose quantity is greater than zero.
-  //
-  // Items with zero, negative, or nonnumeric quantities
-  // will not be recommended.
-  const availableFoods =
-    foods.filter(
-      food =>
-        Number(food.quantity) > 0
-    );
+    // Keep foods that are in stock, not expired, and safe.
+    .filter(food =>
+      Number(food.quantity) > 0 &&
+      getFoodStatus(food) !== "EXPIRED" &&
+      food.healthConflicts.length === 0
+    )
 
+    // Keep foods within the per-meal carb limit, if any.
+    .filter(food =>
+      !carbLimit || (Number(food.carbs) || 0) <= carbLimit
+    )
 
-  // ----------------------------------------
-  // 6. APPLY DIETARY PREFERENCE FILTERS
-  // ----------------------------------------
+    // Prefer foods that expire soon (to reduce waste),
+    // then foods with the most stock.
+    .sort((a, b) => {
+      const aSoon = getFoodStatus(a) === "EXPIRING" ? 0 : 1;
+      const bSoon = getFoodStatus(b) === "EXPIRING" ? 0 : 1;
 
-  // Examine each available food item.
-  // Keep it only if it passes the supported allergy
-  // and vegetarian restriction checks.
-  const recommendations =
-    availableFoods.filter(food => {
-
-      // ----------------------------------------
-      // CHECK FOOD ALLERGENS
-      // ----------------------------------------
-
-      // Read the allergens associated with this food.
-      // Use an empty array if the field is missing.
-      const foodAllergens =
-        Array.isArray(food.allergens)
-          ? food.allergens
-          : [];
-
-
-      // Normalize allergen names to lowercase strings.
-      //
-      // This makes comparisons case-insensitive.
-      // For example, "Peanuts" and "peanuts" will match.
-      const normalizedFoodAllergens =
-        foodAllergens.map(
-          item => String(item).toLowerCase().trim()
-        );
-
-
-      // Check whether any user allergy matches an allergen
-      // listed for this food.
-      const hasAllergy =
-        allergies.some(
-          allergy =>
-            normalizedFoodAllergens.includes(
-              String(allergy).toLowerCase().trim()
-            )
-        );
-
-
-      // Exclude the food if an allergy matches.
-      if (hasAllergy) {
-        return false;
-      }
-
-
-      // ----------------------------------------
-      // CHECK VEGETARIAN RESTRICTION
-      // ----------------------------------------
-
-      // Normalize dietary restriction names so the
-      // comparison is case-insensitive.
-      const normalizedRestrictions =
-        restrictions.map(
-          item => String(item).toLowerCase().trim()
-        );
-
-
-      // If the user follows a vegetarian diet, exclude foods
-      // explicitly marked as non-vegetarian.
-      //
-      // Existing behavior is preserved:
-      // a food with isVegetarian missing or null is not
-      // automatically excluded.
-      if (
-        normalizedRestrictions.includes("vegetarian")
-      ) {
-
-        // Exclude foods explicitly identified as non-vegetarian.
-        if (food.isVegetarian === false) {
-          return false;
-        }
-
-      }
-
-
-      // The food passed all currently implemented filters.
-      // Keep it in the recommendations array.
-      return true;
-
+      return aSoon - bSoon || Number(b.quantity) - Number(a.quantity);
     });
-
-
-  // ----------------------------------------
-  // 7. RETURN FOOD RECOMMENDATIONS
-  // ----------------------------------------
-
-  // Return the recommended foods to recommendationController.
-  // The controller sends these results to the frontend as JSON.
-  return recommendations;
-
 }
 
 
