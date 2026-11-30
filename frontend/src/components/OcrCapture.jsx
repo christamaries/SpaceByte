@@ -1,3 +1,4 @@
+
 /*
 ===========================================================
  SPACEBYTE - OCR FOOD CAPTURE
@@ -7,18 +8,23 @@
  1. Upload or take a food photograph.
  2. Read nutrition-label text using Tesseract.js.
  3. Identify possible foods using CLIP.
- 4. Search the SpaceByte nutrition lookup service.
- 5. Display up to three nutrition matches.
- 6. Let the astronaut select and edit the correct match.
- 7. Save selected foods to the existing inventory.
+ 4. Use OCR text to improve packaged-food identification.
+ 5. Search the SpaceByte nutrition lookup service.
+ 6. Retrieve nutrition matches from USDA and FatSecret.
+ 7. Display up to three nutrition matches.
+ 8. Let the astronaut select and edit the correct match.
+ 9. Support nutrition per 100 g and per serving.
+10. Save selected foods to the existing inventory.
 
  IMPORTANT:
  - No paid OCR API or API token is used.
  - Tesseract.js reads label text.
  - CLIP identifies possible foods from photographs.
+ - OCR can identify product names and brand clues.
+ - USDA and FatSecret searches run through the backend.
  - Food identification can make mistakes.
  - Nutrition matches must be reviewed.
- - Database values are currently displayed per 100 grams.
+ - Nutrition values must retain their measurement basis.
 ===========================================================
 */
 
@@ -58,6 +64,7 @@ const FOOD_CATEGORIES = [
   "lime",
   "grapes",
   "strawberry",
+  "cranberry",
   "blueberry",
   "raspberry",
   "blackberry",
@@ -157,10 +164,55 @@ const FOOD_CATEGORIES = [
   "boiled eggs",
   "egg whites",
   "cheese",
+  "heavy cream",
+  "creamer",
   "milk",
   "yogurt",
   "butter",
   "cottage cheese",
+
+  // Drinks
+  "apple juice",
+  "orange juice",
+  "cranberry juice",
+  "cranberry juice cocktail",
+  "cranberry juice drink",
+  "grape juice",
+  "pineapple juice",
+  "mango juice",
+  "fruit punch",
+  "orange juice with pulp",
+  "orange juice without pulp",
+  "lemonade",
+  "pink lemonade",
+  "grapefruit juice",
+  "tomato juice",
+  "vegetable juice",
+  "pomegranate juice",
+  "watermelon juice",
+  "coke",
+  "diet coke",
+  "coca cola",
+  "sprite",
+  "sprite zero",
+  "root beer",
+  "diet root beer",
+  "dr pepper",
+  "diet dr pepper",
+  "pepsi",
+  "diet pepsi",
+  "mountain dew",
+  "ginger ale",
+  "cream soda",
+  "lemon-lime soda",
+  "iced tea",
+  "sweet tea",
+  "unsweetened tea",
+  "lemon water",
+  "sports drink",
+  "energy drink",
+  "sparkling water",
+  "bottled water",
 
   // Prepared foods
   "pizza",
@@ -222,6 +274,170 @@ function safeNumber(value) {
   return number;
 }
 
+// Check whether a nutrition object contains usable values.
+
+function hasNutritionValues(nutrition) {
+  if (!nutrition) {
+    return false;
+  }
+
+  return [
+    nutrition.calories,
+    nutrition.protein,
+    nutrition.carbs,
+    nutrition.fat,
+  ].some((value) => {
+    return (
+      value !== null &&
+      value !== undefined &&
+      value !== "" &&
+      Number.isFinite(Number(value))
+    );
+  });
+}
+
+// Determine which nutrition values should be used.
+//
+// Prefer per-100g nutrition when available.
+// Otherwise, use the product's per-serving nutrition.
+//
+// Never convert milliliters into grams automatically.
+
+function getNutritionForMatch(match) {
+  const per100g = match?.per100g || {};
+
+  const servingNutrition =
+    match?.servingNutrition || {};
+
+  if (hasNutritionValues(per100g)) {
+    return {
+      values: per100g,
+      basis: "Per 100 g",
+    };
+  }
+
+  if (hasNutritionValues(servingNutrition)) {
+    const servingDescription =
+      match?.serving?.description ||
+      (
+        match?.serving?.size
+          ? `${match.serving.size} ${match.serving.unit || ""}`
+          : "one serving"
+      );
+
+    return {
+      values: servingNutrition,
+      basis: `Per serving (${servingDescription})`,
+    };
+  }
+
+  return {
+    values: {},
+    basis: "Nutrition unavailable",
+  };
+}
+
+// =========================================================
+//          NEW: IDENTIFY DRINKS USING OCR TEXT
+// =========================================================
+
+// This helper looks for product names and drink clues
+// printed on bottles, cartons, and product packaging.
+//
+// It helps prevent CLIP from confusing similar-looking
+// drinks, such as cranberry juice and pomegranate juice.
+//
+// Example:
+// OCR reads "Ocean Spray Cranberry".
+//
+// The helper returns "Ocean Spray cranberry juice"
+// instead of relying only on the visual prediction.
+//
+// IMPORTANT:
+// OCR must actually read the product words correctly.
+// If the photograph is blurry or the label is hidden,
+// the function returns an empty string and CLIP is used.
+
+function findDrinkFromLabelText(text) {
+  const normalizedText = String(text || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!normalizedText) {
+    return "";
+  }
+
+  // Brand-specific product clues.
+  if (
+    normalizedText.includes("ocean spray") &&
+    (
+      normalizedText.includes("cranberry") ||
+      normalizedText.includes("cran")
+    )
+  ) {
+    return "Ocean Spray cranberry juice";
+  }
+
+  // Cranberry juice and cranberry juice cocktail.
+  if (
+    normalizedText.includes("cranberry") ||
+    normalizedText.includes("cran berry")
+  ) {
+    if (normalizedText.includes("cocktail")) {
+      return "cranberry juice cocktail";
+    }
+
+    return "cranberry juice";
+  }
+
+  // Pomegranate juice.
+  if (normalizedText.includes("pomegranate")) {
+    return "pomegranate juice";
+  }
+
+  // Other common juice labels.
+  if (normalizedText.includes("apple juice")) {
+    return "apple juice";
+  }
+
+  if (normalizedText.includes("orange juice")) {
+    return "orange juice";
+  }
+
+  if (normalizedText.includes("grape juice")) {
+    return "grape juice";
+  }
+
+  if (normalizedText.includes("pineapple juice")) {
+    return "pineapple juice";
+  }
+
+  if (normalizedText.includes("mango juice")) {
+    return "mango juice";
+  }
+
+  if (normalizedText.includes("fruit punch")) {
+    return "fruit punch";
+  }
+
+  if (normalizedText.includes("grapefruit juice")) {
+    return "grapefruit juice";
+  }
+
+  if (normalizedText.includes("tomato juice")) {
+    return "tomato juice";
+  }
+
+  if (normalizedText.includes("lemonade")) {
+    return "lemonade";
+  }
+
+  // No specific drink was recognized.
+  return "";
+}
+
 // Create an item in the format expected by SpaceByte.
 
 function createFoodResult(name, values = {}) {
@@ -230,19 +446,28 @@ function createFoodResult(name, values = {}) {
 
     quantity: "1",
 
-    weight: "",
+    weight: values.weight ?? "",
 
     shelfLife: "",
 
     expirationDate: "",
 
-    type: "Other",
+    type: values.type || "Other",
 
     // Nutrition information.
     calories: values.calories ?? "",
     protein: values.protein ?? "",
     carbs: values.carbs ?? "",
     fat: values.fat ?? "",
+
+    // Identify the basis of the nutrition values.
+    nutritionBasis:
+      values.nutritionBasis || "Not specified",
+
+    // Database product information.
+    provider: values.provider || "",
+    brand: values.brand || "",
+    serving: values.serving || null,
 
     // Select the item by default.
     checked: true,
@@ -256,7 +481,7 @@ function createFoodResult(name, values = {}) {
     // -1 means no database match has been selected.
     selectedNutritionIndex: -1,
 
-    // Photo-identified foods require confirmation.
+    // Foods with database matches require confirmation.
     requiresNutritionConfirmation:
       values.requiresNutritionConfirmation ?? false,
   };
@@ -270,6 +495,9 @@ function createFoodResult(name, values = {}) {
 //
 // These values come from the photographed label.
 // They are suggestions and should be reviewed.
+//
+// Nutrition facts on a package are generally listed
+// per serving, not automatically per 100 grams.
 
 function parseNutritionText(text) {
   const normalizedText = String(text || "")
@@ -444,6 +672,67 @@ export default function OcrCapture({ user }) {
   }
 
   // =======================================================
+  //              SELECT NUTRITION DATABASE MATCH
+  // =======================================================
+
+  // Select the correct USDA or FatSecret product.
+  //
+  // Use per-100g nutrition when available.
+  // Otherwise, use per-serving nutrition.
+  //
+  // The values are never silently converted between
+  // grams and milliliters.
+
+  function selectNutritionMatch(index, matchIndex) {
+    const item = results[index];
+
+    const match = item?.nutritionMatches?.[matchIndex];
+
+    if (!match) {
+      return;
+    }
+
+    const selectedNutrition = getNutritionForMatch(match);
+
+    const nutrition = selectedNutrition.values;
+
+    // Preserve the product serving information.
+    const serving = match.serving || null;
+
+    // Keep the serving measurement visible in the
+    // inventory weight field, as in the original code.
+    const servingWeight =
+      serving?.size && serving?.unit
+        ? `${serving.size} ${serving.unit}`
+        : item.weight;
+
+    // Fill the editable nutrition fields.
+    updateResult(index, {
+      name: match.name || item.name,
+
+      provider: match.provider || "Unknown",
+
+      brand: match.brand || "",
+
+      serving,
+
+      weight: servingWeight,
+
+      calories: nutrition.calories ?? "",
+
+      protein: nutrition.protein ?? "",
+
+      carbs: nutrition.carbs ?? "",
+
+      fat: nutrition.fat ?? "",
+
+      nutritionBasis: selectedNutrition.basis,
+
+      selectedNutritionIndex: matchIndex,
+    });
+  }
+
+  // =======================================================
   //                    GET OCR WORKER
   // =======================================================
 
@@ -503,23 +792,84 @@ export default function OcrCapture({ user }) {
 
       setRawText(extractedText);
 
-      // Extract nutrition values.
+      // Extract nutrition values from the label.
       const nutrition = parseNutritionText(extractedText);
 
-      // Suggest a food name.
+      // Suggest a food name from the label.
       const foodName = findPossibleFoodName(extractedText);
 
-      // Create an editable food result.
+      // ---------------------------------------------------
+      //             LOOK UP NUTRITION MATCHES
+      // ---------------------------------------------------
+
+      let nutritionMatches = [];
+
+      // Do not search for the generic fallback name.
+      if (
+        foodName &&
+        foodName !== "Scanned food item"
+      ) {
+        try {
+          setProgress(
+            `Searching USDA and FatSecret for ${foodName}...`
+          );
+
+          // Request the top three nutrition matches.
+          nutritionMatches = await lookupFood(
+            foodName,
+            3
+          );
+
+        } catch (lookupError) {
+          console.warn(
+            "Nutrition label lookup failed:",
+            lookupError
+          );
+
+          setError(
+            "The label was read, but the nutrition databases could not be reached. You can review and enter the scanned values manually."
+          );
+        }
+      }
+
+      // ---------------------------------------------------
+      //              CREATE FOOD RESULT
+      // ---------------------------------------------------
+
+      // If matches are found, require the astronaut
+      // to select the correct database product.
+      //
+      // Otherwise, retain the OCR nutrition values
+      // for manual review.
+
       const foodItem = createFoodResult(
         foodName,
-        nutrition
+        {
+          calories: nutrition.calories,
+          protein: nutrition.protein,
+          carbs: nutrition.carbs,
+          fat: nutrition.fat,
+
+          nutritionBasis: "Per serving (scanned label)",
+
+          nutritionMatches,
+
+          requiresNutritionConfirmation:
+            nutritionMatches.length > 0,
+        }
       );
 
       setResults([foodItem]);
 
-      setStatus(
-        "Label scanned. Please review the food name and nutrition values."
-      );
+      if (nutritionMatches.length > 0) {
+        setStatus(
+          `Label scanned. SpaceByte found ${nutritionMatches.length} nutrition match(es). Select the correct product before saving.`
+        );
+      } else {
+        setStatus(
+          "Label scanned. No database matches were found. Review the extracted name and nutrition values or enter them manually."
+        );
+      }
 
     } catch (err) {
       console.error("OCR scanning error:", err);
@@ -535,9 +885,9 @@ export default function OcrCapture({ user }) {
     }
   }
 
-  // =======================================================
+  // =========================================================
   //                 LOAD FOOD PHOTO MODEL
-  // =======================================================
+  // =========================================================
 
   // CLIP performs zero-shot image classification.
   // It compares the photograph with FOOD_CATEGORIES.
@@ -559,14 +909,15 @@ export default function OcrCapture({ user }) {
     return classifier;
   }
 
-  // =======================================================
-  //                 IDENTIFY FOOD IN PHOTO
-  // =======================================================
+  // =========================================================
+  //              IDENTIFY FOOD IN PHOTO
+  // =========================================================
 
   async function identifyFoods() {
     setError("");
     setStatus("");
     setResults([]);
+    setRawText("");
 
     if (!selectedFile || !photoUrl) {
       setError(
@@ -578,7 +929,73 @@ export default function OcrCapture({ user }) {
     setBusy(true);
 
     try {
-      // Load or reuse CLIP.
+
+      // ---------------------------------------------------
+      //       NEW: READ THE PRODUCT LABEL USING OCR
+      // ---------------------------------------------------
+
+      // Before relying on CLIP, try to read words printed
+      // on the bottle, carton, or food packaging.
+      //
+      // This is especially useful for packaged drinks.
+      //
+      // For example, OCR may read:
+      // "Ocean Spray Cranberry".
+      //
+      // SpaceByte can then prioritize cranberry juice
+      // instead of relying only on the red liquid's
+      // appearance.
+
+      let extractedText = "";
+
+      let ocrDrinkName = "";
+
+      try {
+        setProgress(
+          "Reading words on the food or drink packaging..."
+        );
+
+        // Load or reuse the Tesseract OCR worker.
+        const worker = await getOcrWorker();
+
+        // Read visible text from the uploaded photograph.
+        const recognition = await worker.recognize(
+          selectedFile
+        );
+
+        extractedText = recognition.data.text || "";
+
+        // Display the text so the user can review it.
+        setRawText(extractedText);
+
+        // Look for a recognizable drink name or brand.
+        ocrDrinkName = findDrinkFromLabelText(
+          extractedText
+        );
+
+        if (ocrDrinkName) {
+          console.log(
+            "OCR identified a possible drink:",
+            ocrDrinkName
+          );
+        }
+
+      } catch (ocrError) {
+        // OCR failure should not stop photo recognition.
+        console.warn(
+          "OCR could not read the photograph:",
+          ocrError
+        );
+      }
+
+      // ---------------------------------------------------
+      //             RUN CLIP FOOD RECOGNITION
+      // ---------------------------------------------------
+
+      // CLIP remains available as the visual recognition
+      // system and fallback when OCR cannot identify
+      // the product name.
+
       const classifier = await getFoodDetector();
 
       setProgress("Analyzing your food photograph...");
@@ -601,7 +1018,7 @@ export default function OcrCapture({ user }) {
         (a, b) => b.score - a.score
       );
 
-      // Select the strongest prediction.
+      // Select the strongest visual prediction.
       const bestPrediction = rankedPredictions[0];
 
       const bestLabel = String(
@@ -610,9 +1027,12 @@ export default function OcrCapture({ user }) {
 
       // Reject unknown and low-confidence predictions.
       if (
-        bestLabel.includes("unknown") ||
-        bestLabel.includes("unidentifiable") ||
-        bestPrediction.score < 0.10
+        !ocrDrinkName &&
+        (
+          bestLabel.includes("unknown") ||
+          bestLabel.includes("unidentifiable") ||
+          bestPrediction.score < 0.10
+        )
       ) {
         setStatus(
           "SpaceByte could not confidently identify this food. Please try a clearer photograph."
@@ -621,11 +1041,37 @@ export default function OcrCapture({ user }) {
       }
 
       // ---------------------------------------------------
+      //       NEW: PRIORITIZE OCR PRODUCT IDENTIFICATION
+      // ---------------------------------------------------
+
+      // If OCR recognizes a drink name, use that name
+      // instead of CLIP's visual prediction.
+      //
+      // If OCR cannot identify the product, use CLIP.
+      //
+      // This helps prevent a cranberry drink from being
+      // identified as pomegranate juice just because
+      // both drinks have a similar red appearance.
+
+      const identifiedFood = ocrDrinkName || bestLabel;
+
+      const identificationSource = ocrDrinkName
+        ? "product label OCR"
+        : "CLIP photo recognition";
+
+      console.log(
+        "SpaceByte food identification:",
+        identifiedFood,
+        "Source:",
+        identificationSource
+      );
+
+      // ---------------------------------------------------
       //             LOOK UP NUTRITION MATCHES
       // ---------------------------------------------------
 
       setProgress(
-        `Finding nutrition information for ${bestPrediction.label}...`
+        `Finding nutrition information for ${identifiedFood}...`
       );
 
       let nutritionMatches = [];
@@ -633,7 +1079,7 @@ export default function OcrCapture({ user }) {
       try {
         // Request the top three nutrition matches.
         nutritionMatches = await lookupFood(
-          bestPrediction.label,
+          identifiedFood,
           3
         );
 
@@ -656,11 +1102,16 @@ export default function OcrCapture({ user }) {
       // The astronaut must confirm the correct product.
 
       const foodItem = createFoodResult(
-        bestPrediction.label,
+        identifiedFood,
         {
-          confidence: bestPrediction.score,
+          confidence: ocrDrinkName
+            ? null
+            : bestPrediction.score,
+
           nutritionMatches,
-          requiresNutritionConfirmation: true,
+
+          requiresNutritionConfirmation:
+            nutritionMatches.length > 0,
         }
       );
 
@@ -668,11 +1119,11 @@ export default function OcrCapture({ user }) {
 
       if (nutritionMatches.length > 0) {
         setStatus(
-          `SpaceByte identified ${bestPrediction.label}. Review the three nutrition matches and select the correct one.`
+          `SpaceByte identified ${identifiedFood} using ${identificationSource}. Review the nutrition matches and select the correct product.`
         );
       } else {
         setStatus(
-          `SpaceByte identified ${bestPrediction.label}, but no nutrition matches were found. You can enter nutrition manually.`
+          `SpaceByte identified ${identifiedFood}, but no nutrition matches were found. You can enter nutrition manually.`
         );
       }
 
@@ -934,7 +1385,8 @@ export default function OcrCapture({ user }) {
         ) : (
           <p>
             Use this option to identify possible foods
-            in a photograph.
+            in a photograph. SpaceByte will also try to
+            read product words printed on the packaging.
           </p>
         )}
       </div>
@@ -1227,107 +1679,184 @@ export default function OcrCapture({ user }) {
                   </h3>
 
                   <p>
-                    Select the food that most closely matches
-                    the photographed item. Nutrition values
-                    will be filled in automatically.
+                    Compare the product name, brand, provider,
+                    and serving information. Select the product
+                    that most closely matches the photograph
+                    or scanned label.
                   </p>
 
                   {/* Display up to three matches. */}
 
                   {item.nutritionMatches
                     .slice(0, 3)
-                    .map((match, matchIndex) => (
+                    .map((match, matchIndex) => {
 
-                      <label
-                        key={`${match.name}-${matchIndex}`}
-                        style={{
-                          display: "block",
-                          border: "1px solid #ccc",
-                          borderRadius: "8px",
-                          padding: "12px",
-                          marginBottom: "10px",
-                          cursor: "pointer",
-                        }}
-                      >
+                      const per100g =
+                        match.per100g || {};
 
-                        {/* Select this nutrition match. */}
+                      const servingNutrition =
+                        match.servingNutrition || {};
 
-                        <input
-                          type="radio"
-                          name={`nutrition-match-${index}`}
-                          checked={
-                            item.selectedNutritionIndex === matchIndex
-                          }
-                          onChange={() => {
+                      const selectedNutrition =
+                        getNutritionForMatch(match);
 
-                            // Current backend results use per100g.
-                            const nutrition = match.per100g || {};
+                      return (
 
-                            // Fill in the editable nutrition fields.
-                            updateResult(index, {
-                              name: match.name || item.name,
-
-                              calories:
-                                nutrition.calories ?? "",
-
-                              protein:
-                                nutrition.protein ?? "",
-
-                              carbs:
-                                nutrition.carbs ?? "",
-
-                              fat:
-                                nutrition.fat ?? "",
-
-                              selectedNutritionIndex: matchIndex,
-                            });
+                        <label
+                          key={`${match.name}-${matchIndex}`}
+                          style={{
+                            display: "block",
+                            border: "1px solid #ccc",
+                            borderRadius: "8px",
+                            padding: "12px",
+                            marginBottom: "10px",
+                            cursor: "pointer",
                           }}
-                        />
+                        >
 
-                        {/* Food name and brand. */}
+                          {/* SELECT THIS NUTRITION MATCH */}
 
-                        <strong>
-                          {match.name}
-                        </strong>
+                          <input
+                            type="radio"
+                            name={`nutrition-match-${index}`}
+                            checked={
+                              item.selectedNutritionIndex === matchIndex
+                            }
+                            onChange={() =>
+                              selectNutritionMatch(
+                                index,
+                                matchIndex
+                              )
+                            }
+                          />
 
-                        {match.brand && (
-                          <span>
-                            {" "}— {match.brand}
-                          </span>
-                        )}
-
-                        {/* Nutrition values per 100 grams. */}
-
-                        <div style={{ marginTop: "8px" }}>
+                          {/* FOOD NAME AND BRAND */}
 
                           <strong>
-                            Nutrition per 100 g
+                            {match.name}
                           </strong>
 
-                          <p>
-                            Calories:{" "}
-                            {match.per100g?.calories ?? "N/A"} kcal
-                          </p>
+                          {match.brand && (
+                            <p>
+                              Brand: {match.brand}
+                            </p>
+                          )}
+
+                          {/* DATABASE PROVIDER */}
 
                           <p>
-                            Protein:{" "}
-                            {match.per100g?.protein ?? "N/A"} g
+                            Provider: {match.provider || "Unknown"}
                           </p>
+
+                          {/* FOOD TYPE */}
+
+                          {match.foodType && (
+                            <p>
+                              Food type: {match.foodType}
+                            </p>
+                          )}
+
+                          {/* SERVING INFORMATION */}
+
+                          {match.serving && (
+                            <div>
+                              <strong>
+                                Serving information
+                              </strong>
+
+                              <p>
+                                Serving size:{" "}
+                                {match.serving.size ?? "N/A"}{" "}
+                                {match.serving.unit || ""}
+                              </p>
+
+                              {match.serving.description && (
+                                <p>
+                                  Description:{" "}
+                                  {match.serving.description}
+                                </p>
+                              )}
+                            </div>
+                          )}
+
+                          {/* NUTRITION PER 100 GRAMS */}
+
+                          {hasNutritionValues(per100g) && (
+
+                            <div style={{ marginTop: "8px" }}>
+
+                              <strong>
+                                Nutrition per 100 g
+                              </strong>
+
+                              <p>
+                                Calories:{" "}
+                                {per100g.calories ?? "N/A"} kcal
+                              </p>
+
+                              <p>
+                                Protein:{" "}
+                                {per100g.protein ?? "N/A"} g
+                              </p>
+
+                              <p>
+                                Carbohydrates:{" "}
+                                {per100g.carbs ?? "N/A"} g
+                              </p>
+
+                              <p>
+                                Fat:{" "}
+                                {per100g.fat ?? "N/A"} g
+                              </p>
+
+                            </div>
+                          )}
+
+                          {/* NUTRITION PER SERVING */}
+
+                          {hasNutritionValues(servingNutrition) && (
+
+                            <div style={{ marginTop: "8px" }}>
+
+                              <strong>
+                                Nutrition per serving
+                              </strong>
+
+                              <p>
+                                Calories:{" "}
+                                {servingNutrition.calories ?? "N/A"} kcal
+                              </p>
+
+                              <p>
+                                Protein:{" "}
+                                {servingNutrition.protein ?? "N/A"} g
+                              </p>
+
+                              <p>
+                                Carbohydrates:{" "}
+                                {servingNutrition.carbs ?? "N/A"} g
+                              </p>
+
+                              <p>
+                                Fat:{" "}
+                                {servingNutrition.fat ?? "N/A"} g
+                              </p>
+
+                            </div>
+                          )}
+
+                          {/* SHOW WHICH VALUES WILL BE USED */}
 
                           <p>
-                            Carbohydrates:{" "}
-                            {match.per100g?.carbs ?? "N/A"} g
+                            <strong>
+                              Selected nutrition basis:
+                            </strong>{" "}
+                            {selectedNutrition.basis}
                           </p>
 
-                          <p>
-                            Fat:{" "}
-                            {match.per100g?.fat ?? "N/A"} g
-                          </p>
-
-                        </div>
-
-                      </label>
-                    ))}
+                        </label>
+                      );
+                    })}
 
                 </div>
               )}
@@ -1341,10 +1870,43 @@ export default function OcrCapture({ user }) {
                 item.selectedNutritionIndex === -1 && (
 
                   <p role="alert">
-                    Please select the correct nutrition match
-                    before saving this food.
+                    Please select a nutrition match before
+                    saving this food.
                   </p>
                 )}
+
+              {/* ========================================
+                  SELECTED DATABASE INFORMATION
+              ======================================== */}
+
+              {item.selectedNutritionIndex !== -1 && (
+
+                <div>
+                  <h3>Selected database information</h3>
+
+                  <p>
+                    Provider: {item.provider || "Unknown"}
+                  </p>
+
+                  {item.brand && (
+                    <p>
+                      Brand: {item.brand}
+                    </p>
+                  )}
+
+                  {item.serving && (
+                    <p>
+                      Serving:{" "}
+                      {item.serving.description ||
+                        `${item.serving.size || ""} ${item.serving.unit || ""}`}
+                    </p>
+                  )}
+
+                  <p>
+                    Nutrition basis: {item.nutritionBasis}
+                  </p>
+                </div>
+              )}
 
               {/* ========================================
                   MANUAL NUTRITION INFORMATION
@@ -1353,8 +1915,9 @@ export default function OcrCapture({ user }) {
               <h3>Nutrition information</h3>
 
               <p>
-                Values below are editable. Database matches
-                currently provide nutrition per 100 grams.
+                Values below are editable. Check the nutrition
+                basis before saving. Per-serving and per-100g
+                values are not interchangeable.
               </p>
 
               {/* CALORIES */}
@@ -1498,6 +2061,13 @@ export default function OcrCapture({ user }) {
         <p>
           Scanning results are suggestions. Always verify
           food names and nutrition values before saving.
+        </p>
+
+        <p>
+          For packaged products, SpaceByte also attempts
+          to read the product label with OCR. When a
+          recognizable product name is found, it can
+          take priority over the visual food prediction.
         </p>
 
       </div>
