@@ -1987,10 +1987,6 @@ export default function OcrCapture({ user }) {
         <div className="sb-inventory-section-heading">
           <div>
             <h2>How SpaceByte scanning works</h2>
-            <p>
-              Results are suggestions, so verify before saving. The first
-              label or photo scan downloads its model and takes longer.
-            </p>
           </div>
 
           <Info color="#b7a0ff" size={22} aria-hidden="true" />
@@ -2000,23 +1996,24 @@ export default function OcrCapture({ user }) {
           <li>
             <ScanText size={18} aria-hidden="true" />
             <span>
-              <strong>Label scan</strong> reads text with Tesseract and pulls
-              out calories, protein, carbs, and fat.
+              <strong>Label scan:</strong> uses Tesseract to read calories,
+              protein, carbs, fat, expiry date, and serving weight from a
+              nutrition label.
             </span>
           </li>
           <li>
             <Camera size={18} aria-hidden="true" />
             <span>
-              <strong>Photo identification</strong> uses the CLIP model and
-              reads product names printed on packaging, then looks up the
-              top three nutrition matches.
+              <strong>Photo identification:</strong> uses the CLIP model to
+              recognize common foods and drinks, then finds the top three
+              nutrition matches.
             </span>
           </li>
           <li>
             <Info size={18} aria-hidden="true" />
             <span>
-              <strong>Packaged food with a barcode?</strong> Use Automatic
-              Entry on the Inventory page for an exact USDA product match.
+              <strong>Barcode:</strong> use Automatic Entry on the Inventory
+              page for an exact match from saved barcodes or USDA.
             </span>
           </li>
         </ul>
