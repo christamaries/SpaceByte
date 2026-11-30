@@ -1,12 +1,12 @@
 /*
 ===========================================================
- SPACEBYTE - GMT MISSION CLOCK
+ SPACEBYTE - UTC MISSION CLOCK
  File: frontend/src/components/MissionClock.jsx
 
- The ISS runs on GMT (UTC). Crew timelines write the time
+ The ISS runs on UTC. Crew timelines write the time
  as day-of-year / hours:minutes:seconds, for example:
 
-   GMT 333/14:05:22
+   UTC 333/14:05:22
 
  PROPS:
  startDate  Mission start "YYYY-MM-DD" (from the Missions
@@ -18,9 +18,12 @@
 
 import { useEffect, useState } from "react";
 
+import { useTranslation } from "react-i18next";
+
 import { daysUntilStart, formatCountdown, formatGmt, missionDay } from "../missionTime";
 
 export default function MissionClock({ startDate, endDate, nextEvent, large = false }) {
+  const { t } = useTranslation();
   const [now, setNow] = useState(() => new Date());
 
   // Tick once a second.
@@ -40,22 +43,24 @@ export default function MissionClock({ startDate, endDate, nextEvent, large = fa
     <div
       className={`sb-mission-clock${large ? " large" : ""}`}
       role="timer"
-      aria-label={`GMT ${gmt}`}
+      aria-label={`UTC ${gmt}`}
     >
       <div>
-        <small>GMT</small>
+        <small>UTC</small>
         <strong>{gmt}</strong>
       </div>
 
       {/* Before the start date, count down to launch. */}
       {daysUntilStart(now, startDate || undefined) > 0 ? (
         <div>
-          <small>MISSION STARTS IN</small>
-          <strong>{daysUntilStart(now, startDate || undefined)} days</strong>
+          <small>{t("missionClock.startsIn")}</small>
+          <strong>
+            {t("missionClock.days", { count: daysUntilStart(now, startDate || undefined) })}
+          </strong>
         </div>
       ) : day !== null && (
         <div>
-          <small>MISSION DAY</small>
+          <small>{t("missionClock.missionDay")}</small>
           <strong>
             {day}
             {totalDays ? <em> / {totalDays}</em> : null}
@@ -65,7 +70,7 @@ export default function MissionClock({ startDate, endDate, nextEvent, large = fa
 
       {nextEvent && untilNext > 0 && (
         <div>
-          <small>{nextEvent.title.toUpperCase()} IN</small>
+          <small>{t("missionClock.eventIn", { event: nextEvent.title.toUpperCase() })}</small>
           <strong>{formatCountdown(untilNext)}</strong>
         </div>
       )}

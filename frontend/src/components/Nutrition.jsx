@@ -547,7 +547,7 @@ const waterPercentage = Math.min(
               label="Protein"
               value={nutrition.protein}
               unit="g"
-              icon="🍗"
+              icon="✦"
               description={targetText(nutrition.targets?.protein, "Supports muscle maintenance")}
             />
 
@@ -556,7 +556,7 @@ const waterPercentage = Math.min(
               label="Carbohydrates"
               value={nutrition.carbs}
               unit="g"
-              icon="🍞"
+              icon="◈"
               description={targetText(nutrition.targets?.carbs, "A source of daily energy")}
             />
 
@@ -565,7 +565,7 @@ const waterPercentage = Math.min(
               label="Fat"
               value={nutrition.fat}
               unit="g"
-              icon="🥑"
+              icon="◎"
               description={targetText(nutrition.targets?.fat, "Helps support normal body functions")}
             />
             {/* Fiber total */}
@@ -573,7 +573,7 @@ const waterPercentage = Math.min(
               label="Fiber"
               value={nutrition.fiber}
               unit="g"
-              icon="🌾"
+              icon="◇"
               description="Supports digestive health"
             />
 
@@ -582,7 +582,7 @@ const waterPercentage = Math.min(
             label="Water"
             value={nutrition.water}
             unit="L"
-            icon="💧"
+            icon="≈"
             description="Supports daily hydration"
             />
           </div>
@@ -594,7 +594,7 @@ const waterPercentage = Math.min(
 <section className="sb-hydration-card">
 
   <div className="sb-hydration-header">
-    <span className="sb-nutrition-icon">💧</span>
+    <span className="sb-nutrition-icon" aria-hidden="true">≈</span>
 
     <div>
       <h2>Daily Hydration</h2>
@@ -630,7 +630,7 @@ const waterPercentage = Math.min(
   <p className="sb-hydration-remaining">
     {waterRemaining > 0
       ? `${formatNumber(waterRemaining)} L remaining to your daily goal`
-      : "Daily hydration goal reached! 🎉"}
+      : "Daily hydration goal reached!"}
   </p>
 
   <h3>Quick add water</h3>
@@ -642,7 +642,7 @@ const waterPercentage = Math.min(
       onClick={() => addWater(250)}
       disabled={addingWater || refreshing}
     >
-      <span>🥛</span>
+      <span aria-hidden="true">◔</span>
       +250 mL
     </button>
 
@@ -651,7 +651,7 @@ const waterPercentage = Math.min(
       onClick={() => addWater(500)}
       disabled={addingWater || refreshing}
     >
-      <span>💧</span>
+      <span aria-hidden="true">◑</span>
       +500 mL
     </button>
 
@@ -660,7 +660,7 @@ const waterPercentage = Math.min(
       onClick={() => addWater(1000)}
       disabled={addingWater || refreshing}
     >
-      <span>🚰</span>
+      <span aria-hidden="true">●</span>
       +1,000 mL
     </button>
 

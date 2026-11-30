@@ -581,53 +581,41 @@ function normalizeUsdaFood(food) {
     )
   };
 
-  let per100g = {
+  const emptyNutrition = {
     calories: null,
     protein: null,
     carbs: null,
     fat: null
   };
 
+  // USDA values are already per 100 g (or 100 ml).
+  let per100g = rawNutrition;
+  let servingNutrition = emptyNutrition;
   let nutritionBasis = "100 g";
 
-  if (!isBranded) {
-    per100g = rawNutrition;
-  } else {
+  if (isBranded) {
     const servingSize = toNumber(food.servingSize);
 
     const servingUnit = String(
       food.servingSizeUnit || ""
     ).toLowerCase();
 
-    if (servingSize > 0 && servingUnit === "g") {
-      const multiplier = 100 / servingSize;
+    const isLiquid = ["ml", "mlt"].includes(servingUnit);
+    const isMetric = isLiquid || ["g", "grm"].includes(servingUnit);
 
-      per100g = {
-        calories:
-          rawNutrition.calories === null
-            ? null
-            : toNumber(rawNutrition.calories * multiplier),
+    if (servingSize > 0 && isMetric) {
+      servingNutrition = Object.fromEntries(
+        Object.entries(rawNutrition).map(([key, value]) => [
+          key,
+          value === null ? null : toNumber((value * servingSize) / 100)
+        ])
+      );
+    }
 
-        protein:
-          rawNutrition.protein === null
-            ? null
-            : toNumber(rawNutrition.protein * multiplier),
-
-        carbs:
-          rawNutrition.carbs === null
-            ? null
-            : toNumber(rawNutrition.carbs * multiplier),
-
-        fat:
-          rawNutrition.fat === null
-            ? null
-            : toNumber(rawNutrition.fat * multiplier)
-      };
-    } else if (servingSize > 0 && servingUnit === "ml") {
+    if (isLiquid) {
       // 100 ml is not automatically equivalent to 100 g.
+      per100g = emptyNutrition;
       nutritionBasis = "100 ml";
-    } else {
-      nutritionBasis = "serving";
     }
   }
 
@@ -643,7 +631,7 @@ function normalizeUsdaFood(food) {
     },
     nutritionBasis,
     per100g,
-    servingNutrition: rawNutrition
+    servingNutrition
   };
 }
 

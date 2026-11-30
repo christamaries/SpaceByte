@@ -696,8 +696,12 @@ export default function Inventory({ user }) {
       // added the quantity to a matching item already in stock.
       setNotice(
         response.merged
-          ? `${payload.name} was already in stock with the same expiration date, so ${payload.quantity} was added to it (now ${response.item.quantity}).`
-          : `${payload.name} was successfully added to inventory.`
+          ? t("inventoryPage.mergedNotice", {
+              name: payload.name,
+              quantity: payload.quantity,
+              total: response.item.quantity,
+            })
+          : t("inventoryPage.addedNotice", { name: payload.name })
       );
 
       // Reload inventory so the newly saved item
@@ -1090,7 +1094,7 @@ export default function Inventory({ user }) {
             {t("inventoryPage.foodInformation")}
             {form.source !== "Manual entry" && (
               <span className="sb-inventory-status sb-status-ok sb-autofill-badge">
-                AUTO-FILLED · {form.source.toUpperCase()}
+                {t("inventoryPage.autoFilled")} · {form.source.toUpperCase()}
               </span>
             )}
           </h3>
@@ -1195,14 +1199,14 @@ export default function Inventory({ user }) {
               />
               {!form.expirationDate && Number(form.shelfLife) > 0 && (
                 <small className="sb-inventory-hint sb-autofill-hint">
-                  Leave blank: set automatically to {dateAfterDays(form.shelfLife)} from shelf life.
+                  {t("inventoryPage.expiryAuto", { date: dateAfterDays(form.shelfLife) })}
                 </small>
               )}
             </label>
 
             {/* Optional barcode, filled by a barcode scan. */}
             <label className="sb-inventory-field">
-              <span>Barcode</span>
+              <span>{t("inventoryPage.barcode")}</span>
               <input
                 name="barcode"
                 type="text"
@@ -1210,7 +1214,7 @@ export default function Inventory({ user }) {
                 maxLength={14}
                 value={form.barcode}
                 onChange={handleChange}
-                placeholder="Optional"
+                placeholder={t("inventoryPage.optional")}
               />
             </label>
 
@@ -1276,14 +1280,13 @@ export default function Inventory({ user }) {
           {/* Checked against each crew member's allergies and
               medical conditions on the Crew Health page. */}
           <div className="sb-inventory-divider">
-            <h3 className="sb-inventory-subheading">Allergens</h3>
+            <h3 className="sb-inventory-subheading">{t("inventoryPage.allergens")}</h3>
 
             <p className="sb-inventory-subtitle sb-inventory-subtitle-tight">
-              Select any allergens listed on the label. Crew members
-              with matching allergies will see a warning.
+              {t("inventoryPage.allergensHelp")}
             </p>
 
-            <div className="sb-health-suggestions" role="group" aria-label="Allergens">
+            <div className="sb-health-suggestions" role="group" aria-label={t("inventoryPage.allergens")}>
               {COMMON_ALLERGENS.map((allergen) => {
                 const selected = form.allergens.includes(allergen);
 
@@ -1499,7 +1502,7 @@ export default function Inventory({ user }) {
                         {item.healthConflicts?.length > 0 && (
                           <small
                             className="sb-health-flag"
-                            title="Based on your Crew Health allergies, preferences, and conditions"
+                            title={t("inventoryPage.healthFlagTitle")}
                           >
                             ⚠ {item.healthConflicts.join(" · ")}
                           </small>

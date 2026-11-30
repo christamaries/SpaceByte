@@ -21,6 +21,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
+
 import earth from "../assets/earth.png";
 
 import AgencyLogo, { getAgencyLogo } from "./AgencyLogo";
@@ -50,6 +52,7 @@ export default function AgencyGlobe({
   onSelect,
   counts = {},
 }) {
+  const { t } = useTranslation();
   const step = 360 / agencies.length;
 
   const selectedIndex = agencies.findIndex((agency) => agency.id === selectedId);
@@ -199,7 +202,7 @@ export default function AgencyGlobe({
         tabIndex={0}
         role="group"
         aria-roledescription="carousel"
-        aria-label="Partner agencies. Use arrow keys or scroll to rotate."
+        aria-label={t("agenciesPage.globeLabel")}
         onKeyDown={handleKeyDown}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
@@ -217,10 +220,10 @@ export default function AgencyGlobe({
           className={`sb-globe-earth${selectedId === "ALL" ? " active" : ""}`}
           onClick={() => onSelect("ALL")}
           aria-pressed={selectedId === "ALL"}
-          title="Show all agencies"
+          title={t("agenciesPage.showAll")}
         >
           <img src={earth} alt="" draggable="false" />
-          <span className="sr-only">Show all agencies</span>
+          <span className="sr-only">{t("agenciesPage.showAll")}</span>
         </button>
 
         {/* Front half of the orbit ring (in front of Earth). */}
@@ -256,7 +259,7 @@ export default function AgencyGlobe({
               }}
               onClick={() => onSelect(agency.id)}
               aria-pressed={isSelected}
-              aria-label={`${agency.name}, ${agency.region}, ${counts[agency.id] || 0} items`}
+              aria-label={`${agency.name}, ${t(`agenciesPage.regions.${agency.id}`, { defaultValue: agency.region })}, ${t("agenciesPage.itemCount", { count: counts[agency.id] || 0 })}`}
               tabIndex={-1}
             >
               <span className={`sb-globe-node-dot${getAgencyLogo(agency) ? " has-logo" : ""}`}><AgencyLogo agency={agency} /></span>
@@ -271,20 +274,20 @@ export default function AgencyGlobe({
           type="button"
           className="sb-inventory-refresh sb-globe-arrow"
           onClick={() => move(-1)}
-          aria-label="Previous agency"
+          aria-label={t("agenciesPage.previous")}
         >
           <ChevronLeft size={18} />
         </button>
 
         <span className="sb-inventory-hint">
-          Click, scroll, or swipe to orbit · click Earth for all
+          {t("agenciesPage.globeHint")}
         </span>
 
         <button
           type="button"
           className="sb-inventory-refresh sb-globe-arrow"
           onClick={() => move(1)}
-          aria-label="Next agency"
+          aria-label={t("agenciesPage.next")}
         >
           <ChevronRight size={18} />
         </button>

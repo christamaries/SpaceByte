@@ -18,10 +18,13 @@ import { useCallback, useEffect, useState } from "react";
 
 import { RefreshCw } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
+
 import { checkUsdaStatus } from "../services/foodLookup";
 
 
 export default function UsdaStatus({ onChange }) {
+  const { t } = useTranslation();
   const [status, setStatus] = useState(null);
   const [checking, setChecking] = useState(true);
 
@@ -45,10 +48,10 @@ export default function UsdaStatus({ onChange }) {
 
   const label =
     state === "checking"
-      ? "Checking USDA..."
+      ? t("usdaStatus.checking")
       : state === "ok"
-        ? "USDA connected"
-        : "USDA not connected";
+        ? t("usdaStatus.connected")
+        : t("usdaStatus.notConnected");
 
   return (
     <div className={`sb-usda-status ${state}`} role="status">
@@ -70,8 +73,8 @@ export default function UsdaStatus({ onChange }) {
         className="sb-usda-recheck"
         onClick={check}
         disabled={checking}
-        aria-label="Check USDA connection again"
-        title="Check again"
+        aria-label={t("usdaStatus.recheckLabel")}
+        title={t("usdaStatus.recheck")}
       >
         <RefreshCw size={14} className={checking ? "animate-spin" : ""} />
       </button>

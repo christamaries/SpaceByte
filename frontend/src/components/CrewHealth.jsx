@@ -37,6 +37,8 @@ import {
   Loader2,
 } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
+
 import { apiRequest } from "../api";
 
 import DietaryRestrictions from "./dietaryRestrictions";
@@ -52,11 +54,7 @@ const SEX_OPTIONS = ["Female", "Male", "Intersex", "Prefer not to say"];
 
 // Activity factors from the NASA "Astronaut Energy Needs"
 // worksheet (Documents/ISS Standard Menu.pdf).
-const ACTIVITY_OPTIONS = [
-  { value: "sedentary", label: "No exercise (x1.2)" },
-  { value: "moderate", label: "Moderate, 3-5 days/week (x1.55)" },
-  { value: "very_active", label: "Very active, 5-7 days/week (x1.9)" },
-];
+const ACTIVITY_OPTIONS = ["sedentary", "moderate", "very_active"];
 
 // Quick-add suggestions for the medical conditions list.
 // Crew members can also type any condition.
@@ -105,12 +103,12 @@ function calculateBmi(profile) {
 }
 
 // Standard adult BMI categories.
-function bmiLabel(bmi) {
-  if (bmi === null) return "Add height and weight";
-  if (bmi < 18.5) return "Underweight range";
-  if (bmi < 25) return "Healthy range";
-  if (bmi < 30) return "Overweight range";
-  return "Obese range";
+function bmiLabel(bmi, t) {
+  if (bmi === null) return t("crewHealth.bmiLabels.none");
+  if (bmi < 18.5) return t("crewHealth.bmiLabels.under");
+  if (bmi < 25) return t("crewHealth.bmiLabels.healthy");
+  if (bmi < 30) return t("crewHealth.bmiLabels.over");
+  return t("crewHealth.bmiLabels.obese");
 }
 
 // Convert the saved profile into form values.
@@ -134,6 +132,7 @@ function toFormValues(saved = {}) {
 // ===========================================================
 
 export default function CrewHealth({ user }) {
+  const { t } = useTranslation();
 
   // Health profile form values.
   const [profile, setProfile] = useState(EMPTY_PROFILE);
@@ -160,11 +159,11 @@ export default function CrewHealth({ user }) {
 
   const getToken = useCallback(async () => {
     if (!user || typeof user.getIdToken !== "function") {
-      throw new Error("Please sign in again to manage crew health.");
+      throw new Error(t("crewHealth.signIn"));
     }
 
     return user.getIdToken();
-  }, [user]);
+  }, [user, t]);
 
 
   // =========================================================
@@ -219,7 +218,7 @@ export default function CrewHealth({ user }) {
         console.error("Load health profile error:", err);
 
         if (!cancelled) {
-          setError(err.message || "Unable to load the health profile.");
+          setError(err.message || t("crewHealth.loadError"));
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -232,7 +231,7 @@ export default function CrewHealth({ user }) {
     return () => {
       cancelled = true;
     };
-  }, [getToken]);
+  }, [getToken, t]);
 
 
   // =========================================================
@@ -316,16 +315,14 @@ export default function CrewHealth({ user }) {
       });
 
       setProfile(toFormValues(response.healthProfile));
-      setMessage(
-        "Health profile saved. Your nutrition targets and food checks have been updated across SpaceByte."
-      );
+      setMessage(t("crewHealth.saved"));
 
       // Recalculate targets from the saved profile.
       await loadSummary();
 
     } catch (err) {
       console.error("Save health profile error:", err);
-      setError(err.message || "Unable to save the health profile.");
+      setError(err.message || t("crewHealth.saveError"));
 
     } finally {
       setSaving(false);
@@ -367,17 +364,16 @@ export default function CrewHealth({ user }) {
 
       <header className="sb-inventory-header">
         <div>
-          <p className="sb-inventory-eyebrow">CREW HEALTH</p>
-          <h1>Crew Health</h1>
+          <p className="sb-inventory-eyebrow">{t("crewHealth.eyebrow")}</p>
+          <h1>{t("crewHealth.title")}</h1>
 
           <p className="sb-inventory-subtitle">
-            Body measurements, allergies, preferences, and medical
-            conditions that shape your meal recommendations.
+            {t("crewHealth.description")}
           </p>
         </div>
 
         <div className="sb-inventory-count">
-          <span>BMI</span>
+          <span>{t("crewHealth.bmi")}</span>
           <strong>{bmi ?? "—"}</strong>
         </div>
       </header>
@@ -391,9 +387,9 @@ export default function CrewHealth({ user }) {
             <User />
           </span>
           <div>
-            <small>SEX</small>
+            <small>{t("crewHealth.statSex")}</small>
             <strong className="sb-health-stat-text">
-              {profile.sex || "—"}
+              {profile.sex ? t(`crewHealth.sexOptions.${profile.sex}`) : "—"}
             </strong>
           </div>
         </div>
@@ -403,7 +399,7 @@ export default function CrewHealth({ user }) {
             <Ruler />
           </span>
           <div>
-            <small>HEIGHT</small>
+            <small>{t("crewHealth.statHeight")}</small>
             <strong className="sb-health-stat-text">{heightText}</strong>
           </div>
         </div>
@@ -413,7 +409,7 @@ export default function CrewHealth({ user }) {
             <Scale />
           </span>
           <div>
-            <small>WEIGHT</small>
+            <small>{t("crewHealth.statWeight")}</small>
             <strong className="sb-health-stat-text">{weightText}</strong>
           </div>
         </div>
@@ -423,10 +419,10 @@ export default function CrewHealth({ user }) {
             <Activity />
           </span>
           <div>
-            <small>ALLERGIES &amp; CONDITIONS</small>
+            <small>{t("crewHealth.statAllergies")}</small>
             <strong>
               {restrictions.length + profile.medicalConditions.length}{" "}
-              <em>on file</em>
+              <em>{t("crewHealth.onFile")}</em>
             </strong>
           </div>
         </div>
@@ -440,11 +436,14 @@ export default function CrewHealth({ user }) {
         <section className="sb-inventory-card sb-health-targets">
           <div className="sb-inventory-section-heading">
             <div>
-              <h2>Your Daily Targets</h2>
+              <h2>{t("crewHealth.dailyTargets")}</h2>
               <p>
                 {summary.targets.personalized
-                  ? `BMR ${summary.targets.bmr.toLocaleString()} kcal × ${summary.targets.activity.factor} activity`
-                  : "Default targets. Add height and weight to personalize."}
+                  ? t("crewHealth.bmrLine", {
+                      bmr: summary.targets.bmr.toLocaleString(),
+                      factor: summary.targets.activity.factor,
+                    })
+                  : t("crewHealth.defaultTargets")}
               </p>
             </div>
 
@@ -453,19 +452,19 @@ export default function CrewHealth({ user }) {
 
           <dl className="sb-globe-stats sb-health-target-grid">
             <div>
-              <dt>Calories</dt>
+              <dt>{t("crewHealth.calories")}</dt>
               <dd>{summary.targets.calories.toLocaleString()}</dd>
             </div>
             <div>
-              <dt>Protein</dt>
+              <dt>{t("crewHealth.protein")}</dt>
               <dd>{summary.targets.protein} g</dd>
             </div>
             <div>
-              <dt>Carbs</dt>
+              <dt>{t("crewHealth.carbs")}</dt>
               <dd>{summary.targets.carbs} g</dd>
             </div>
             <div>
-              <dt>Fat</dt>
+              <dt>{t("crewHealth.fat")}</dt>
               <dd>{summary.targets.fat} g</dd>
             </div>
           </dl>
@@ -503,7 +502,7 @@ export default function CrewHealth({ user }) {
         <section className="sb-inventory-card">
           <div className="sb-inventory-empty sb-button-with-icon sb-centered">
             <Loader2 size={20} className="animate-spin" />
-            <span>Loading your health profile...</span>
+            <span>{t("crewHealth.loading")}</span>
           </div>
         </section>
       ) : (
@@ -514,8 +513,8 @@ export default function CrewHealth({ user }) {
           <section className="sb-inventory-card">
             <div className="sb-inventory-section-heading">
               <div>
-                <h2>Body Measurements</h2>
-                <p>Used to estimate daily calorie and protein needs.</p>
+                <h2>{t("crewHealth.bodyMeasurements")}</h2>
+                <p>{t("crewHealth.bodyMeasurementsHelp")}</p>
               </div>
 
               <HeartPulse color="#b7a0ff" size={24} aria-hidden="true" />
@@ -524,12 +523,12 @@ export default function CrewHealth({ user }) {
             <div className="sb-inventory-form sb-inventory-form-four">
 
               <label className="sb-inventory-field">
-                <span>Sex</span>
+                <span>{t("crewHealth.sex")}</span>
                 <select name="sex" value={profile.sex} onChange={handleChange}>
-                  <option value="">Select…</option>
+                  <option value="">{t("crewHealth.select")}</option>
                   {SEX_OPTIONS.map((option) => (
                     <option key={option} value={option}>
-                      {option}
+                      {t(`crewHealth.sexOptions.${option}`)}
                     </option>
                   ))}
                 </select>
@@ -538,7 +537,7 @@ export default function CrewHealth({ user }) {
               {/* Optional: improves the calorie estimate.
                   40 is assumed when blank. */}
               <label className="sb-inventory-field">
-                <span>Age (optional)</span>
+                <span>{t("crewHealth.ageOptional")}</span>
                 <input
                   type="number"
                   name="age"
@@ -547,26 +546,26 @@ export default function CrewHealth({ user }) {
                   step="1"
                   value={profile.age}
                   onChange={handleChange}
-                  placeholder="e.g. 40"
+                  placeholder={t("crewHealth.example", { value: 40 })}
                 />
               </label>
 
               <div className="sb-inventory-field">
-                <span>Height</span>
+                <span>{t("crewHealth.height")}</span>
                 <div className="sb-inventory-pair">
                   <input
                     type="number"
                     name="height"
-                    aria-label="Height"
+                    aria-label={t("crewHealth.height")}
                     min="0"
                     step="0.1"
                     value={profile.height}
                     onChange={handleChange}
-                    placeholder={profile.heightUnit === "cm" ? "e.g. 170" : "e.g. 67"}
+                    placeholder={t("crewHealth.example", { value: profile.heightUnit === "cm" ? 170 : 67 })}
                   />
                   <select
                     name="heightUnit"
-                    aria-label="Height unit"
+                    aria-label={t("crewHealth.heightUnit")}
                     value={profile.heightUnit}
                     onChange={handleChange}
                   >
@@ -577,21 +576,21 @@ export default function CrewHealth({ user }) {
               </div>
 
               <div className="sb-inventory-field">
-                <span>Weight</span>
+                <span>{t("crewHealth.weight")}</span>
                 <div className="sb-inventory-pair">
                   <input
                     type="number"
                     name="weight"
-                    aria-label="Weight"
+                    aria-label={t("crewHealth.weight")}
                     min="0"
                     step="0.1"
                     value={profile.weight}
                     onChange={handleChange}
-                    placeholder={profile.weightUnit === "kg" ? "e.g. 70" : "e.g. 155"}
+                    placeholder={t("crewHealth.example", { value: profile.weightUnit === "kg" ? 70 : 155 })}
                   />
                   <select
                     name="weightUnit"
-                    aria-label="Weight unit"
+                    aria-label={t("crewHealth.weightUnit")}
                     value={profile.weightUnit}
                     onChange={handleChange}
                   >
@@ -606,23 +605,22 @@ export default function CrewHealth({ user }) {
             {/* Activity level multiplies BMR into daily calories,
                 using the NASA worksheet factors. */}
             <label className="sb-inventory-field sb-health-activity">
-              <span>Activity level</span>
+              <span>{t("crewHealth.activityLevel")}</span>
               <select
                 name="activityLevel"
                 value={profile.activityLevel}
                 onChange={handleChange}
               >
                 {ACTIVITY_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
+                  <option key={option} value={option}>
+                    {t(`crewHealth.activity.${option}`)}
                   </option>
                 ))}
               </select>
             </label>
 
             <p className="sb-inventory-hint sb-inventory-footer-note">
-              BMI: {bmi ?? "—"} · {bmiLabel(bmi)}. BMI is a rough
-              screening number, not a diagnosis.
+              {t("crewHealth.bmiNote", { bmi: bmi ?? "—", label: bmiLabel(bmi, t) })}
             </p>
           </section>
 
@@ -632,8 +630,8 @@ export default function CrewHealth({ user }) {
           <section className="sb-inventory-card">
             <div className="sb-inventory-section-heading">
               <div>
-                <h2>Pre-Existing Medical Conditions</h2>
-                <p>Conditions that affect what or how you can eat.</p>
+                <h2>{t("crewHealth.conditionsTitle")}</h2>
+                <p>{t("crewHealth.conditionsHelp")}</p>
               </div>
 
               <Stethoscope color="#b7a0ff" size={24} aria-hidden="true" />
@@ -641,13 +639,13 @@ export default function CrewHealth({ user }) {
 
             <div className="sb-health-add-row">
               <label className="sb-inventory-field">
-                <span>Add a condition</span>
+                <span>{t("crewHealth.addCondition")}</span>
                 <input
                   type="text"
                   value={conditionInput}
                   onChange={(event) => setConditionInput(event.target.value)}
                   onKeyDown={handleConditionKeyDown}
-                  placeholder="Example: Asthma, Hypertension"
+                  placeholder={t("crewHealth.conditionPlaceholder")}
                   maxLength={100}
                 />
               </label>
@@ -659,13 +657,13 @@ export default function CrewHealth({ user }) {
                 disabled={!conditionInput.trim()}
               >
                 <Plus size={16} />
-                Add
+                {t("crewHealth.add")}
               </button>
             </div>
 
             {remainingSuggestions.length > 0 && (
               <div className="sb-health-suggestions">
-                <span className="sb-inventory-hint">Common:</span>
+                <span className="sb-inventory-hint">{t("crewHealth.common")}</span>
                 {remainingSuggestions.map((condition) => (
                   <button
                     key={condition}
@@ -674,7 +672,7 @@ export default function CrewHealth({ user }) {
                     onClick={() => addCondition(condition)}
                   >
                     <Plus size={12} aria-hidden="true" />
-                    {condition}
+                    {t(`crewHealth.conditions.${condition}`, { defaultValue: condition })}
                   </button>
                 ))}
               </div>
@@ -682,17 +680,17 @@ export default function CrewHealth({ user }) {
 
             {profile.medicalConditions.length === 0 ? (
               <p className="sb-inventory-hint sb-health-empty">
-                No medical conditions added.
+                {t("crewHealth.noConditions")}
               </p>
             ) : (
-              <ul className="sb-health-conditions" aria-label="Medical conditions">
+              <ul className="sb-health-conditions" aria-label={t("crewHealth.medicalConditions")}>
                 {profile.medicalConditions.map((condition) => (
                   <li key={condition} className="sb-chip sb-chip-selected">
-                    {condition}
+                    {t(`crewHealth.conditions.${condition}`, { defaultValue: condition })}
                     <button
                       type="button"
                       onClick={() => removeCondition(condition)}
-                      aria-label={`Remove ${condition}`}
+                      aria-label={t("crewHealth.remove", { name: condition })}
                     >
                       <X size={12} />
                     </button>
@@ -702,12 +700,12 @@ export default function CrewHealth({ user }) {
             )}
 
             <label className="sb-inventory-field sb-health-notes">
-              <span>Medical notes</span>
+              <span>{t("crewHealth.medicalNotes")}</span>
               <textarea
                 name="medicalNotes"
                 value={profile.medicalNotes}
                 onChange={handleChange}
-                placeholder="Medications, dietary guidance from a flight surgeon, etc."
+                placeholder={t("crewHealth.notesPlaceholder")}
                 rows={3}
                 maxLength={2000}
               />
@@ -722,12 +720,12 @@ export default function CrewHealth({ user }) {
                 {saving ? (
                   <>
                     <Loader2 size={16} className="animate-spin" />
-                    Saving...
+                    {t("crewHealth.saving")}
                   </>
                 ) : (
                   <>
                     <Save size={16} />
-                    Save Health Profile
+                    {t("crewHealth.save")}
                   </>
                 )}
               </button>
@@ -742,7 +740,7 @@ export default function CrewHealth({ user }) {
 
       {/* Moved here from the Nutrition section. These save
           immediately, separately from the form above. */}
-      <h2 className="sb-health-section-title">Allergies &amp; Preferences</h2>
+      <h2 className="sb-health-section-title">{t("crewHealth.allergiesTitle")}</h2>
 
       <DietaryRestrictions
         user={user}

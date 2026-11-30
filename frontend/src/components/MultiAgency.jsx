@@ -32,6 +32,8 @@ import {
   Check,
 } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
+
 import { apiRequest } from "../api";
 
 import { getIssMenu } from "../services/foodLookup";
@@ -83,20 +85,23 @@ function normalize(word) {
 
 // Return a list of reasons this item conflicts with the
 // crew member's saved restrictions. Empty means no conflict.
+// Each reason is { key, params } for t().
 function findConflicts(item, restrictions) {
-  const reasons = [];
+  const reasons = new Map();
+  const add = (key, params = {}) =>
+    reasons.set(`${key}|${JSON.stringify(params)}`, { key, params });
 
   for (const restriction of restrictions) {
     const name = normalize(restriction.name);
 
     // Only flag when the item is known not to be suitable.
     if (restriction.type === "Vegan" && item.isVegan === false) {
-      reasons.push("Not vegan");
+      add("agenciesPage.notVegan");
       continue;
     }
 
     if (restriction.type === "Vegetarian" && item.isVegetarian === false) {
-      reasons.push("Not vegetarian");
+      add("agenciesPage.notVegetarian");
       continue;
     }
 
@@ -111,16 +116,15 @@ function findConflicts(item, restrictions) {
 
     if (matchesAllergen || matchesName) {
       // e.g. "Contains Gluten (Celiac disease)"
-      reasons.push(
-        restriction.fromCondition
-          ? `Contains ${restriction.name} (${restriction.fromCondition})`
-          : `Contains ${restriction.name}`
+      add(
+        restriction.fromCondition ? "agenciesPage.containsFrom" : "agenciesPage.contains",
+        { name: restriction.name, condition: restriction.fromCondition }
       );
     }
   }
 
-  // Remove duplicates, e.g. two "Not vegan" restrictions.
-  return [...new Set(reasons)];
+  // The Map removes duplicates, e.g. two "Not vegan" restrictions.
+  return [...reasons.values()];
 }
 
 
@@ -164,15 +168,15 @@ function dateAfterDays(days) {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-function formatShelfLife(days) {
-  if (!days) return "per package";
+function formatShelfLife(days, t) {
+  if (!days) return t("agenciesPage.perPackage");
 
   if (days >= 365) {
     const years = Math.round((days / 365) * 10) / 10;
-    return `${years} yr shelf life`;
+    return t("agenciesPage.shelfLifeYears", { years });
   }
 
-  return `${days} day shelf life`;
+  return t("agenciesPage.shelfLifeDays", { count: days });
 }
 
 const MAX_QUANTITY = 50;
@@ -183,6 +187,7 @@ const MAX_QUANTITY = 50;
 // ===========================================================
 
 export default function MultiAgency({ user }) {
+  const { t } = useTranslation();
 
   // Filters.
   const [agencyFilter, setAgencyFilter] = useState("ALL");
@@ -210,11 +215,11 @@ export default function MultiAgency({ user }) {
 
   const getToken = useCallback(async () => {
     if (!user || typeof user.getIdToken !== "function") {
-      throw new Error("Please sign in again.");
+      throw new Error(t("agenciesPage.signIn"));
     }
 
     return user.getIdToken();
-  }, [user]);
+  }, [user, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -236,9 +241,7 @@ export default function MultiAgency({ user }) {
 
         // Browsing still works without them.
         if (!cancelled) {
-          setRestrictionsError(
-            "Allergy checks are unavailable right now. Review allergens before requesting."
-          );
+          setRestrictionsError(t("agenciesPage.checksUnavailable"));
         }
       }
     }
@@ -248,7 +251,7 @@ export default function MultiAgency({ user }) {
     return () => {
       cancelled = true;
     };
-  }, [getToken]);
+  }, [getToken, t]);
 
 
   // =========================================================
@@ -264,13 +267,13 @@ export default function MultiAgency({ user }) {
       })
       .catch((err) => {
         console.error("Load ISS menu error:", err);
-        if (!cancelled) setError("The NASA catalog (ISS Standard Menu) could not be loaded.");
+        if (!cancelled) setError(t("agenciesPage.nasaError"));
       });
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [t]);
 
   // Every catalog item: NASA from the ISS menu, the other
   // agencies from src/data/agencyCatalogs.js.
@@ -446,7 +449,7 @@ export default function MultiAgency({ user }) {
         });
 
         if (!response || !response.item) {
-          throw new Error(`The server did not confirm saving ${item.name}.`);
+          throw new Error(t("agenciesPage.notConfirmed", { name: item.name }));
         }
 
         savedIds.push(item.id);
@@ -455,19 +458,17 @@ export default function MultiAgency({ user }) {
 
       setRequest({});
       setMessage(
-        `${savedIds.length} item${savedIds.length === 1 ? "" : "s"} from partner agencies saved to your inventory` +
-          (mergedCount > 0
-            ? ` (${mergedCount} added to matching items already in stock).`
-            : ".")
+        t("agenciesPage.savedMessage", { count: savedIds.length }) +
+          (mergedCount > 0 ? ` ${t("agenciesPage.mergedMessage", { count: mergedCount })}` : "")
       );
 
     } catch (err) {
       console.error("Agency transfer error:", err);
 
       setError(
-        `${err.message || "Unable to add the requested items."}` +
+        `${err.message || t("agenciesPage.addError")}` +
           (savedIds.length > 0
-            ? ` ${savedIds.length} item(s) were added before the error; the rest are still in your request.`
+            ? ` ${t("agenciesPage.partialError", { count: savedIds.length })}`
             : "")
       );
 
@@ -494,12 +495,11 @@ export default function MultiAgency({ user }) {
 
       <header className="sb-inventory-header">
         <div>
-          <p className="sb-inventory-eyebrow">MULTI-AGENCY</p>
-          <h1>Partner Agency Catalogs</h1>
+          <p className="sb-inventory-eyebrow">{t("agenciesPage.eyebrow")}</p>
+          <h1>{t("agenciesPage.title")}</h1>
 
           <p className="sb-inventory-subtitle">
-            Browse food that partner agencies have made available on
-            station and request items for your inventory.
+            {t("agenciesPage.description")}
           </p>
         </div>
       </header>
@@ -533,28 +533,32 @@ export default function MultiAgency({ user }) {
             </span>
 
             <div>
-              <h2>{selectedAgency ? selectedAgency.name : "All agencies"}</h2>
+              <h2>{selectedAgency ? selectedAgency.name : t("agenciesPage.allAgencies")}</h2>
               <p className="sb-globe-fullname">
-                {selectedAgency ? selectedAgency.fullName : `${AGENCIES.length} partner agencies`}
+                {selectedAgency
+                  ? t(`agenciesPage.fullNames.${selectedAgency.id}`, { defaultValue: selectedAgency.fullName })
+                  : t("agenciesPage.partnerCount", { count: AGENCIES.length })}
               </p>
-              {selectedAgency && <p>{selectedAgency.region}</p>}
+              {selectedAgency && (
+                <p>{t(`agenciesPage.regions.${selectedAgency.id}`, { defaultValue: selectedAgency.region })}</p>
+              )}
             </div>
           </div>
 
           <dl className="sb-globe-stats sb-globe-stats-two">
             <div>
-              <dt>Items</dt>
+              <dt>{t("agenciesPage.items")}</dt>
               <dd>{panelStats.count}</dd>
             </div>
             <div>
-              <dt>Conflicts</dt>
+              <dt>{t("agenciesPage.conflicts")}</dt>
               <dd className={panelStats.conflicts ? "warn" : ""}>
                 {panelStats.conflicts}
               </dd>
             </div>
           </dl>
 
-          <div className="sb-globe-strip" aria-label="Catalog preview">
+          <div className="sb-globe-strip" aria-label={t("agenciesPage.preview")}>
             {panelItems.map((item) => (
               <article
                 key={item.id}
@@ -563,17 +567,19 @@ export default function MultiAgency({ user }) {
                 <FoodIcon name={item.name} size={18} tinted />
                 <strong>{item.name}</strong>
                 <small>
-                  {item.calories} kcal · {item.type}
+                  {item.calories} kcal · {t(`inventoryPage.types.${item.type}`, { defaultValue: item.type })}
                 </small>
                 <button
                   type="button"
                   className="sb-chip"
                   onClick={() => addToRequest(item.id)}
                   disabled={saving || (request[item.id] || 0) >= MAX_QUANTITY}
-                  aria-label={`Add ${item.name} to request`}
+                  aria-label={t("agenciesPage.addNamed", { name: item.name })}
                 >
                   {request[item.id] ? <Check size={12} /> : <Plus size={12} />}
-                  {request[item.id] ? `In request (${request[item.id]})` : "Add"}
+                  {request[item.id]
+                    ? t("agenciesPage.inRequest", { count: request[item.id] })
+                    : t("agenciesPage.add")}
                 </button>
               </article>
             ))}
@@ -605,26 +611,26 @@ export default function MultiAgency({ user }) {
 
           <div className="sb-inventory-form sb-inventory-filters">
             <label className="sb-inventory-field sb-inventory-search">
-              <span className="sr-only">Search catalogs</span>
+              <span className="sr-only">{t("agenciesPage.searchLabel")}</span>
               <Search size={16} aria-hidden="true" />
               <input
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search food, category, or allergen"
+                placeholder={t("agenciesPage.searchPlaceholder")}
               />
             </label>
 
             <label className="sb-inventory-field">
-              <span className="sr-only">Food category</span>
+              <span className="sr-only">{t("agenciesPage.category")}</span>
               <select
                 value={typeFilter}
                 onChange={(event) => setTypeFilter(event.target.value)}
               >
-                <option value="ALL">All categories</option>
+                <option value="ALL">{t("agenciesPage.allCategories")}</option>
                 {ITEM_TYPES.map((type) => (
                   <option key={type} value={type}>
-                    {type}
+                    {t(`inventoryPage.types.${type}`, { defaultValue: type })}
                   </option>
                 ))}
               </select>
@@ -639,8 +645,8 @@ export default function MultiAgency({ user }) {
           {visibleItems.length === 0 ? (
             <div className="sb-inventory-empty">
               <Globe2 size={32} aria-hidden="true" />
-              <h3>No matching items</h3>
-              <p>Try another agency, category, or search term.</p>
+              <h3>{t("agenciesPage.noMatches")}</h3>
+              <p>{t("agenciesPage.noMatchesHelp")}</p>
             </div>
           ) : (
             <div className="sb-catalog-grid">
@@ -661,7 +667,9 @@ export default function MultiAgency({ user }) {
                       >
                         {agency?.name}
                       </span>
-                      <span className="sb-inventory-item-type">{item.type}</span>
+                      <span className="sb-inventory-item-type">
+                        {t(`inventoryPage.types.${item.type}`, { defaultValue: item.type })}
+                      </span>
                     </div>
 
                     <h3 className="sb-catalog-name">
@@ -671,23 +679,23 @@ export default function MultiAgency({ user }) {
 
                     <dl className="sb-catalog-macros">
                       <div><dt>kcal</dt><dd>{item.calories}</dd></div>
-                      <div><dt>Protein</dt><dd>{item.protein} g</dd></div>
-                      <div><dt>Carbs</dt><dd>{item.carbs} g</dd></div>
-                      <div><dt>Fat</dt><dd>{item.fat} g</dd></div>
+                      <div><dt>{t("agenciesPage.protein")}</dt><dd>{item.protein} g</dd></div>
+                      <div><dt>{t("agenciesPage.carbs")}</dt><dd>{item.carbs} g</dd></div>
+                      <div><dt>{t("agenciesPage.fat")}</dt><dd>{item.fat} g</dd></div>
                     </dl>
 
                     <p className="sb-inventory-hint">
-                      {item.weight} · {formatShelfLife(item.shelfLife)}
+                      {item.weight} · {formatShelfLife(item.shelfLife, t)}
                     </p>
 
                     <div className="sb-inventory-badges">
                       {item.isVegan ? (
                         <span className="sb-inventory-status sb-status-ok">
-                          <Leaf size={10} aria-hidden="true" /> VEGAN
+                          <Leaf size={10} aria-hidden="true" /> {t("agenciesPage.vegan")}
                         </span>
                       ) : item.isVegetarian ? (
                         <span className="sb-inventory-status sb-status-ok">
-                          <Leaf size={10} aria-hidden="true" /> VEGETARIAN
+                          <Leaf size={10} aria-hidden="true" /> {t("agenciesPage.vegetarian")}
                         </span>
                       ) : null}
 
@@ -701,7 +709,7 @@ export default function MultiAgency({ user }) {
                     {hasConflict && (
                       <p className="sb-catalog-warning" role="note">
                         <AlertTriangle size={14} aria-hidden="true" />
-                        {item.conflicts.join(" · ")}
+                        {item.conflicts.map((reason) => t(reason.key, reason.params)).join(" · ")}
                       </p>
                     )}
 
@@ -715,11 +723,11 @@ export default function MultiAgency({ user }) {
                     >
                       {inRequest ? (
                         <>
-                          <Check size={15} /> In request ({inRequest}) · Add one
+                          <Check size={15} /> {t("agenciesPage.inRequest", { count: inRequest })} · {t("agenciesPage.addOne")}
                         </>
                       ) : (
                         <>
-                          <Plus size={15} /> Add to request
+                          <Plus size={15} /> {t("agenciesPage.addToRequest")}
                         </>
                       )}
                     </button>
@@ -730,20 +738,19 @@ export default function MultiAgency({ user }) {
           )}
 
           <p className="sb-inventory-hint sb-inventory-footer-note">
-            Sample catalog data for the SpaceByte prototype. Nutrition is
-            per serving and approximate.
+            {t("agenciesPage.sampleNote")}
           </p>
         </section>
 
 
         {/* ================= TRANSFER REQUEST ================= */}
 
-        <aside className="sb-inventory-card sb-agency-request" aria-label="Transfer request">
+        <aside className="sb-inventory-card sb-agency-request" aria-label={t("agenciesPage.requestTitle")}>
           <div className="sb-inventory-section-heading">
             <div>
-              <h2>Transfer Request</h2>
+              <h2>{t("agenciesPage.requestTitle")}</h2>
               <p>
-                {requestPackages} package{requestPackages === 1 ? "" : "s"} ·{" "}
+                {t("agenciesPage.packages", { count: requestPackages })} ·{" "}
                 {requestCalories.toLocaleString()} kcal
               </p>
             </div>
@@ -753,8 +760,7 @@ export default function MultiAgency({ user }) {
 
           {requestLines.length === 0 ? (
             <p className="sb-inventory-hint">
-              Add items from any agency. They'll be saved to your inventory
-              with an expiration date based on their shelf life.
+              {t("agenciesPage.requestEmpty")}
             </p>
           ) : (
             <ul className="sb-request-list">
@@ -769,7 +775,7 @@ export default function MultiAgency({ user }) {
                     <button
                       type="button"
                       onClick={() => setQuantity(item.id, quantity - 1)}
-                      aria-label={`Decrease ${item.name}`}
+                      aria-label={t("agenciesPage.decrease", { name: item.name })}
                       disabled={saving}
                     >
                       <Minus size={12} />
@@ -780,13 +786,13 @@ export default function MultiAgency({ user }) {
                       max={MAX_QUANTITY}
                       value={quantity}
                       onChange={(event) => setQuantity(item.id, event.target.value)}
-                      aria-label={`${item.name} quantity`}
+                      aria-label={t("agenciesPage.quantity", { name: item.name })}
                       disabled={saving}
                     />
                     <button
                       type="button"
                       onClick={() => setQuantity(item.id, quantity + 1)}
-                      aria-label={`Increase ${item.name}`}
+                      aria-label={t("agenciesPage.increase", { name: item.name })}
                       disabled={saving || quantity >= MAX_QUANTITY}
                     >
                       <Plus size={12} />
@@ -797,7 +803,7 @@ export default function MultiAgency({ user }) {
                     type="button"
                     className="sb-inventory-remove"
                     onClick={() => setQuantity(item.id, 0)}
-                    aria-label={`Remove ${item.name} from request`}
+                    aria-label={t("agenciesPage.removeNamed", { name: item.name })}
                     disabled={saving}
                   >
                     <Trash2 size={15} />
@@ -816,12 +822,12 @@ export default function MultiAgency({ user }) {
             {saving ? (
               <>
                 <Loader2 size={16} className="animate-spin" />
-                Adding...
+                {t("agenciesPage.adding")}
               </>
             ) : (
               <>
                 <PackagePlus size={16} />
-                Add to Inventory
+                {t("agenciesPage.addToInventory")}
               </>
             )}
           </button>

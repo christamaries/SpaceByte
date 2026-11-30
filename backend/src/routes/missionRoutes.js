@@ -7,7 +7,7 @@
  Store the crew's missions, shared by everyone. Each mission
  has two parts that are saved separately:
 
- 1. MISSION PLAN   name, start date, end date (GMT)
+ 1. MISSION PLAN   name, start date, end date (UTC)
  2. EVENT SCHEDULE crew handovers, resupply vehicles,
                    refueling, EVAs, undocking, other.
                    Events can be added before, during, or

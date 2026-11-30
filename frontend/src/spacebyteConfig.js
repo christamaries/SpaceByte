@@ -42,7 +42,7 @@ export const CREW = {
   // from missionStart below.
   missionDay: 112,
 
-  // Mission start (GMT). Mission day 1 begins at this time.
+  // Mission start (UTC). Mission day 1 begins at this time.
   // Change this to set the mission clock.
   missionStart: "2026-08-10T00:00:00Z",
 

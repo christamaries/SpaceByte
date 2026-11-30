@@ -45,7 +45,7 @@ import { CREW, TARGETS, foodIcon, FoodIcon } from "../spacebyteConfig";
 // Reloads the dashboard when the user returns to the tab.
 import { useRefreshOnReturn } from "../useRefreshOnReturn";
 
-// Live GMT mission clock shown in the header.
+// Live UTC mission clock shown in the header.
 import MissionClock from "./MissionClock";
 
 // Shared mission plan (start date and timeline events).
@@ -613,7 +613,7 @@ export default function Dashboard({ user, activeScreen = "overview", onNavigate 
 
         <div className="sb-header-actions">
 
-          {/* Live GMT clock, mission day, and countdown to the
+          {/* Live UTC clock, mission day, and countdown to the
               next event from the Missions page. */}
           <MissionClock
             startDate={missionPlan.startDate}

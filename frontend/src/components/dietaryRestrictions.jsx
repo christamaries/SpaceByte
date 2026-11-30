@@ -49,6 +49,8 @@ import {
 // Import the existing API helper.
 //
 // This helper sends authenticated requests to the SpaceByte backend.
+import { useTranslation } from "react-i18next";
+
 import { apiRequest } from "../api";
 
 // Import the existing SpaceByte stylesheet.
@@ -137,6 +139,7 @@ function getSeverityClass(severity) {
 // Hypertension -> sodium limit). They are listed with the
 // saved ones but can only be removed by removing the condition.
 export default function DietaryRestrictions({ user, embedded = false, onChange, derived = [] }) {
+  const { t } = useTranslation();
 
   // Stores the dietary restrictions returned by the backend.
   const [restrictions, setRestrictions] = useState([]);
@@ -202,15 +205,13 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
     // Make sure a user is signed in and that Firebase provides
     // the getIdToken() function.
     if (!user || typeof user.getIdToken !== "function") {
-      throw new Error(
-        "Please sign in again to manage dietary restrictions."
-      );
+      throw new Error(t("dietaryPage.signIn"));
     }
 
     // Request and return the user's Firebase authentication token.
     return user.getIdToken();
 
-  }, [user]);
+  }, [user, t]);
 
 
   // =========================================================
@@ -260,7 +261,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
       console.error("Load dietary restrictions error:", err);
 
       // Display an error message to the user.
-      setError(err.message || "Unable to load dietary restrictions.");
+      setError(err.message || t("dietaryPage.loadError"));
 
     } finally {
 
@@ -342,7 +343,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
     // A restriction name is required.
     // trim() removes extra spaces before and after the text.
     if (!formData.name.trim()) {
-      setError("Please enter a restriction or food name.");
+      setError(t("dietaryPage.nameRequired"));
       return;
     }
 
@@ -423,7 +424,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
       setFormData(initialForm);
 
       // Display a success message.
-      setMessage("Dietary restriction saved to your account.");
+      setMessage(t("dietaryPage.saved"));
 
     } catch (err) {
 
@@ -431,7 +432,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
       console.error("Save dietary restriction error:", err);
 
       // Display the error message.
-      setError(err.message || "Unable to save dietary restriction.");
+      setError(err.message || t("dietaryPage.saveError"));
 
     } finally {
 
@@ -498,7 +499,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
       );
 
       // Display a successful deletion message.
-      setMessage("Dietary restriction removed from your account.");
+      setMessage(t("dietaryPage.removed"));
 
     } catch (err) {
 
@@ -506,7 +507,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
       console.error("Delete dietary restriction error:", err);
 
       // Display the error message.
-      setError(err.message || "Unable to remove dietary restriction.");
+      setError(err.message || t("dietaryPage.removeError"));
 
     } finally {
 
@@ -531,16 +532,15 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
       {!embedded && (
         <header className="sb-inventory-header">
           <div>
-            <h1>Allergies &amp; Preferences</h1>
+            <h1>{t("dietaryPage.title")}</h1>
 
             <p className="sb-inventory-subtitle">
-              Manage crew food allergies, dietary needs,
-              and food preferences.
+              {t("dietaryPage.description")}
             </p>
           </div>
 
           <div className="sb-inventory-count">
-            <span>Saved</span>
+            <span>{t("dietaryPage.savedCount")}</span>
             <strong>{restrictions.length}</strong>
           </div>
         </header>
@@ -575,8 +575,8 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
 
         <div className="sb-inventory-section-heading">
           <div>
-            <h2>Add Allergy or Preference</h2>
-            <p>Fields marked * are required.</p>
+            <h2>{t("dietaryPage.addTitle")}</h2>
+            <p>{t("dietaryPage.required")}</p>
           </div>
 
           {/* Shield icon represents dietary safety. */}
@@ -589,13 +589,13 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
 
           {/* Food or restriction name, e.g. Peanuts, Dairy, Gluten. */}
           <label className="sb-inventory-field">
-            <span>Food or Restriction Name *</span>
+            <span>{t("dietaryPage.name")}</span>
             <input
               type="text"
               name="name"
               value={formData.name}
               onChange={handleChange}
-              placeholder="Example: Peanuts, Dairy, Gluten"
+              placeholder={t("dietaryPage.namePlaceholder")}
               maxLength={100}
               required
             />
@@ -603,7 +603,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
 
           {/* Restriction category. */}
           <label className="sb-inventory-field">
-            <span>Restriction Category</span>
+            <span>{t("dietaryPage.category")}</span>
             <select
               name="type"
               value={formData.type}
@@ -611,7 +611,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
             >
               {restrictionTypes.map((type) => (
                 <option key={type} value={type}>
-                  {type}
+                  {t(`dietaryPage.types.${type}`)}
                 </option>
               ))}
             </select>
@@ -619,28 +619,28 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
 
           {/* How serious the restriction is. */}
           <label className="sb-inventory-field">
-            <span>Severity</span>
+            <span>{t("dietaryPage.severity")}</span>
             <select
               name="severity"
               value={formData.severity}
               onChange={handleChange}
             >
-              <option value="Not specified">Not specified</option>
-              <option value="Mild">Mild</option>
-              <option value="Moderate">Moderate</option>
-              <option value="Severe">Severe</option>
-              <option value="Life-threatening">Life-threatening</option>
+              {["Not specified", "Mild", "Moderate", "Severe", "Life-threatening"].map((level) => (
+                <option key={level} value={level}>
+                  {t(`dietaryPage.severities.${level}`)}
+                </option>
+              ))}
             </select>
           </label>
 
           {/* Extra preparation or avoidance information. */}
           <label className="sb-inventory-field">
-            <span>Additional Notes</span>
+            <span>{t("dietaryPage.notes")}</span>
             <textarea
               name="notes"
               value={formData.notes}
               onChange={handleChange}
-              placeholder="Add relevant food preparation or avoidance notes..."
+              placeholder={t("dietaryPage.notesPlaceholder")}
               rows={3}
               maxLength={1000}
             />
@@ -656,12 +656,12 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
               {saving ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  Saving...
+                  {t("dietaryPage.saving")}
                 </>
               ) : (
                 <>
                   <Plus size={16} />
-                  Add Restriction
+                  {t("dietaryPage.add")}
                 </>
               )}
             </button>
@@ -682,7 +682,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
 
         <div className="sb-inventory-section-heading">
           <div>
-            <h2>Saved Allergies &amp; Preferences</h2>
+            <h2>{t("dietaryPage.savedTitle")}</h2>
           </div>
 
           {/* Utensils icon represents food information. */}
@@ -695,7 +695,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
           /* Loading state while restrictions are retrieved. */
           <div className="sb-inventory-empty sb-button-with-icon sb-centered">
             <Loader2 size={20} className="animate-spin" />
-            <span>Loading your saved restrictions...</span>
+            <span>{t("dietaryPage.loading")}</span>
           </div>
 
         ) : restrictions.length === 0 && derived.length === 0 ? (
@@ -703,10 +703,9 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
           /* Empty state when no restrictions have been added. */
           <div className="sb-inventory-empty">
             <ShieldCheck size={32} aria-hidden="true" />
-            <h3>No Dietary Restrictions Added</h3>
+            <h3>{t("dietaryPage.emptyTitle")}</h3>
             <p>
-              Add a food allergy, intolerance, or dietary
-              preference above.
+              {t("dietaryPage.emptyText")}
             </p>
           </div>
 
@@ -721,7 +720,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
                 <div className="sb-diet-item-head">
                   <div>
                     <h3>{item.name}</h3>
-                    <p>{item.type}</p>
+                    <p>{t(`dietaryPage.types.${item.type}`, { defaultValue: item.type })}</p>
                   </div>
 
                   {/* Warning icon highlights the restriction. */}
@@ -730,7 +729,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
 
                 {/* Saved severity level as a colored badge. */}
                 <span className={`sb-inventory-status ${getSeverityClass(item.severity)}`}>
-                  {item.severity}
+                  {t(`dietaryPage.severities.${item.severity}`, { defaultValue: item.severity })}
                 </span>
 
                 {/* Additional notes, only when notes exist. */}
@@ -751,7 +750,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
                   ) : (
                     <Trash2 size={14} />
                   )}
-                  {deletingId === item.id ? "Removing..." : "Remove"}
+                  {deletingId === item.id ? t("dietaryPage.removing") : t("dietaryPage.remove")}
                 </button>
 
               </article>
@@ -768,7 +767,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
                 <div className="sb-diet-item-head">
                   <div>
                     <h3>{item.name}</h3>
-                    <p>{item.type}</p>
+                    <p>{t(`dietaryPage.types.${item.type}`, { defaultValue: item.type })}</p>
                   </div>
 
                   <Stethoscope size={18} color="#20d0a7" aria-hidden="true" />
@@ -777,9 +776,9 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
                 {/* Remove the condition to remove this. */}
                 <span
                   className="sb-inventory-status sb-status-ok"
-                  title={`Remove ${item.fromCondition} from medical conditions to remove this`}
+                  title={t("dietaryPage.fromConditionHelp", { condition: item.fromCondition })}
                 >
-                  FROM {String(item.fromCondition).toUpperCase()}
+                  {t("dietaryPage.fromCondition", { condition: String(item.fromCondition).toUpperCase() })}
                 </span>
               </article>
             ))}
@@ -814,12 +813,11 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
               <Trash2 size={22} />
             </span>
 
-            <h2 id="remove-restriction-title">Remove restriction?</h2>
+            <h2 id="remove-restriction-title">{t("dietaryPage.confirmTitle")}</h2>
 
             <p>
-              <strong>{pendingDelete.name || "This restriction"}</strong> will
-              be permanently removed from your dietary restrictions.
-              This can't be undone.
+              <strong>{pendingDelete.name || t("dietaryPage.thisRestriction")}</strong>{" "}
+              {t("dietaryPage.confirmText")}
             </p>
 
             <div className="sb-modal-actions">
@@ -829,7 +827,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
                 onClick={() => setPendingDelete(null)}
                 autoFocus
               >
-                Cancel
+                {t("dietaryPage.cancel")}
               </button>
 
               <button
@@ -837,7 +835,7 @@ export default function DietaryRestrictions({ user, embedded = false, onChange, 
                 className="sb-modal-danger"
                 onClick={() => handleDelete(pendingDelete.id)}
               >
-                Remove
+                {t("dietaryPage.remove")}
               </button>
             </div>
           </div>

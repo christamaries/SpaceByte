@@ -3,10 +3,10 @@
  SPACEBYTE - MISSION TIME HELPERS
  File: frontend/src/missionTime.js
 
- Shared by the GMT mission clock, the Missions page, the
+ Shared by the UTC mission clock, the Missions page, the
  Dashboard, and the Meal Planner's mission week.
 
- All mission dates are GMT (UTC), as on the ISS.
+ All mission dates are UTC, as on the ISS.
 ===========================================================
 */
 
@@ -14,7 +14,7 @@ import { CREW } from "./spacebyteConfig";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
-// "2026-08-10" -> milliseconds at 00:00 GMT, or NaN.
+// "2026-08-10" -> milliseconds at 00:00 UTC, or NaN.
 export function gmtDateToTime(dateText) {
   if (!dateText) return NaN;
 
@@ -51,7 +51,7 @@ export function daysUntilStart(date = new Date(), startDate = CREW.missionStart)
   return Math.max(0, Math.ceil((start - date.getTime()) / DAY_MS));
 }
 
-// Day of the year in GMT (1 to 366), as written on ISS timelines.
+// Day of the year in UTC (1 to 366), as written on ISS timelines.
 export function gmtDayOfYear(date = new Date()) {
   const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1);
   return Math.floor((date.getTime() - startOfYear) / DAY_MS) + 1;
@@ -61,7 +61,7 @@ function pad(value, length = 2) {
   return String(value).padStart(length, "0");
 }
 
-// "333/14:05:22" — GMT day-of-year / time.
+// "333/14:05:22" — UTC day-of-year / time.
 export function formatGmt(date = new Date(), { seconds = true } = {}) {
   return (
     `${pad(gmtDayOfYear(date), 3)}/` +

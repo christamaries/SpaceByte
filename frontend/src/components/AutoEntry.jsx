@@ -36,6 +36,8 @@ import {
   Check,
 } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
+
 import { lookupBarcode, searchFoods } from "../services/foodLookup";
 
 import UsdaStatus from "./UsdaStatus";
@@ -100,6 +102,7 @@ function nutritionFields(nutrition = {}) {
 
 
 export default function AutoEntry({ onFill, disabled = false }) {
+  const { t } = useTranslation();
   const [mode, setMode] = useState("name");
   const [barcode, setBarcode] = useState("");
   const [query, setQuery] = useState("");
@@ -137,12 +140,12 @@ export default function AutoEntry({ onFill, disabled = false }) {
     setError("");
 
     if (digits.length < 8) {
-      setError("Enter at least 8 digits from under the barcode.");
+      setError(t("autoEntry.barcodeTooShort"));
       return;
     }
 
     setBusy(true);
-    setProgress(`Looking up barcode ${digits}...`);
+    setProgress(t("autoEntry.lookingUp", { code: digits }));
 
     try {
       const product = await lookupBarcode(digits);
@@ -151,9 +154,7 @@ export default function AutoEntry({ onFill, disabled = false }) {
         // Not found anywhere: keep the barcode on the form, so
         // it is saved with the item and found next time.
         fill({ barcode: digits, source: "Manual entry" });
-        setError(
-          `Barcode ${digits} isn't saved or in USDA yet. Use Food search or fill in the form; the barcode will be saved with it.`
-        );
+        setError(t("autoEntry.barcodeNotFound", { code: digits }));
         setBarcode("");
         return;
       }
@@ -189,7 +190,7 @@ export default function AutoEntry({ onFill, disabled = false }) {
 
     } catch (err) {
       console.error("Barcode lookup error:", err);
-      setError(err.message || "Unable to look up this barcode.");
+      setError(err.message || t("autoEntry.barcodeError"));
 
     } finally {
       setBusy(false);
@@ -206,7 +207,7 @@ export default function AutoEntry({ onFill, disabled = false }) {
 
     setError("");
     setBusy(true);
-    setProgress("Reading the barcode from the photo...");
+    setProgress(t("autoEntry.readingPhoto"));
 
     const url = URL.createObjectURL(file);
 
@@ -221,9 +222,7 @@ export default function AutoEntry({ onFill, disabled = false }) {
       code = result.getText();
 
     } catch {
-      setError(
-        "No barcode found in that photo. Try a closer, sharper photo, or type the numbers under the barcode."
-      );
+      setError(t("autoEntry.noBarcodeInPhoto"));
 
     } finally {
       URL.revokeObjectURL(url);
@@ -249,12 +248,12 @@ export default function AutoEntry({ onFill, disabled = false }) {
     setMatches([]);
 
     if (!name) {
-      setError("Type a food name to search.");
+      setError(t("autoEntry.nameRequired"));
       return;
     }
 
     setBusy(true);
-    setProgress(`Searching the ISS menu, saved foods, and USDA for "${name}"...`);
+    setProgress(t("autoEntry.searching", { name }));
 
     try {
       // ISS Standard Menu and previously entered foods are
@@ -269,16 +268,16 @@ export default function AutoEntry({ onFill, disabled = false }) {
       ];
 
       if (results.length === 0) {
-        setError(`No matches for "${name}". Enter it by hand below.`);
+        setError(t("autoEntry.noMatches", { name }));
       } else if (usdaError) {
-        setError("USDA is unavailable right now.");
+        setError(t("autoEntry.usdaUnavailable"));
       }
 
       setMatches(results);
 
     } catch (err) {
       console.error("Food search error:", err);
-      setError(err.message || "Unable to search for this food.");
+      setError(err.message || t("autoEntry.searchError"));
 
     } finally {
       setBusy(false);
@@ -338,17 +337,17 @@ export default function AutoEntry({ onFill, disabled = false }) {
         <div>
           <h3 className="sb-inventory-subheading sb-button-with-icon">
             <Sparkles size={16} aria-hidden="true" />
-            Automatic Entry
+            {t("autoEntry.title")}
           </h3>
           <p className="sb-inventory-hint">
-            Search foods, review, and click Add to Inventory.
+            {t("autoEntry.description")}
           </p>
         </div>
 
         <UsdaStatus />
       </div>
 
-      <div className="sb-pills sb-auto-entry-tabs" role="tablist" aria-label="Automatic entry method">
+      <div className="sb-pills sb-auto-entry-tabs" role="tablist" aria-label={t("autoEntry.method")}>
         <button
           type="button"
           role="tab"
@@ -359,7 +358,7 @@ export default function AutoEntry({ onFill, disabled = false }) {
             setError("");
           }}
         >
-          <Barcode size={15} /> Barcode
+          <Barcode size={15} /> {t("autoEntry.barcode")}
         </button>
 
         <button
@@ -372,14 +371,14 @@ export default function AutoEntry({ onFill, disabled = false }) {
             setError("");
           }}
         >
-          <Search size={15} /> Food search
+          <Search size={15} /> {t("autoEntry.foodSearch")}
         </button>
       </div>
 
       {mode === "barcode" ? (
         <div className="sb-auto-entry-row">
           <label className="sb-inventory-field">
-            <span>Barcode number</span>
+            <span>{t("autoEntry.barcodeNumber")}</span>
             <input
               type="text"
               inputMode="numeric"
@@ -387,7 +386,7 @@ export default function AutoEntry({ onFill, disabled = false }) {
               value={barcode}
               onChange={(event) => setBarcode(event.target.value)}
               onKeyDown={onEnter(() => findBarcode(barcode))}
-              placeholder="Scan or type, e.g. 016000275287"
+              placeholder={t("autoEntry.barcodePlaceholder")}
               maxLength={20}
               disabled={locked}
             />
@@ -399,7 +398,7 @@ export default function AutoEntry({ onFill, disabled = false }) {
             onClick={() => findBarcode(barcode)}
             disabled={locked || !barcode.trim()}
           >
-            <Barcode size={16} /> Look up
+            <Barcode size={16} /> {t("autoEntry.lookUp")}
           </button>
 
           <button
@@ -408,7 +407,7 @@ export default function AutoEntry({ onFill, disabled = false }) {
             onClick={() => fileInputRef.current?.click()}
             disabled={locked}
           >
-            <ImagePlus size={16} /> Photo of barcode
+            <ImagePlus size={16} /> {t("autoEntry.photo")}
           </button>
 
           <input
@@ -425,13 +424,13 @@ export default function AutoEntry({ onFill, disabled = false }) {
         <>
           <div className="sb-auto-entry-row">
             <label className="sb-inventory-field">
-              <span>Food name</span>
+              <span>{t("autoEntry.foodName")}</span>
               <input
                 type="text"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={onEnter(searchByName)}
-                placeholder="e.g. shrimp cocktail, beef tips, brown rice"
+                placeholder={t("autoEntry.foodPlaceholder")}
                 maxLength={80}
                 disabled={locked}
               />
@@ -443,7 +442,7 @@ export default function AutoEntry({ onFill, disabled = false }) {
               onClick={searchByName}
               disabled={locked || !query.trim()}
             >
-              <Search size={16} /> Search
+              <Search size={16} /> {t("autoEntry.search")}
             </button>
           </div>
 
@@ -459,13 +458,13 @@ export default function AutoEntry({ onFill, disabled = false }) {
                       <strong>
                         {isUsda ? toTitleCase(match.name) : match.name}
                         <span className={`sb-source-tag ${match.sourceKey}`}>
-                          {SOURCE_TAGS[match.sourceKey]}
+                          {t(`autoEntry.sources.${match.sourceKey}`)}
                         </span>
                       </strong>
                       <small>
                         {nutrition?.calories ?? "—"} kcal · P {nutrition?.protein ?? "—"} g ·
                         C {nutrition?.carbs ?? "—"} g · F {nutrition?.fat ?? "—"} g
-                        {isUsda ? " (per 100 g)" : ""}
+                        {isUsda ? ` (${t("autoEntry.per100g")})` : ""}
                       </small>
                     </div>
 
@@ -474,7 +473,7 @@ export default function AutoEntry({ onFill, disabled = false }) {
                       className="sb-chip"
                       onClick={() => chooseMatch(match)}
                     >
-                      <Check size={12} /> Use
+                      <Check size={12} /> {t("autoEntry.use")}
                     </button>
                   </li>
                 );

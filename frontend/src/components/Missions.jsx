@@ -4,9 +4,9 @@
  File: frontend/src/components/Missions.jsx
 
  PURPOSE:
- 1. Live GMT mission clock and mission day.
+ 1. Live UTC mission clock and mission day.
  2. Mission progress: day X of Y, days remaining.
- 3. MISSION PLAN: name, start and end dates (GMT).
+ 3. MISSION PLAN: name, start and end dates (UTC).
     Saved with its own button.
  4. EVENT SCHEDULE: crew handovers, resupply vehicles,
     refueling, EVAs, undocking, and other milestones.
@@ -36,6 +36,8 @@ import {
   AlertTriangle,
   Package,
 } from "lucide-react";
+
+import { useTranslation } from "react-i18next";
 
 import { apiRequest } from "../api";
 
@@ -76,6 +78,8 @@ const EMPTY_EVENT = {
 
 // Save result shown under a button.
 function StatusLine({ status }) {
+  const { t } = useTranslation();
+
   if (!status) return null;
 
   return (
@@ -85,7 +89,7 @@ function StatusLine({ status }) {
         status.kind === "error" ? "sb-inventory-error" : "sb-inventory-success"
       }`}
     >
-      {status.text}
+      {status.key ? t(status.key) : status.text}
     </p>
   );
 }
@@ -98,6 +102,7 @@ function StatusLine({ status }) {
 // Choose which mission to view, create a new one, or delete
 // the selected one.
 function MissionSwitcher({ startOpen = false }) {
+  const { t } = useTranslation();
   const { missions, mission, selectMission, createMission, deleteMission } = useMission();
 
   const [creating, setCreating] = useState(startOpen);
@@ -105,16 +110,16 @@ function MissionSwitcher({ startOpen = false }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState(null);
 
-  async function run(action, okText) {
+  async function run(action, okKey) {
     setBusy(true);
     setStatus(null);
 
     try {
       await action();
-      if (okText) setStatus({ kind: "ok", text: okText });
+      if (okKey) setStatus({ kind: "ok", key: okKey });
     } catch (err) {
       console.error("Mission switcher error:", err);
-      setStatus({ kind: "error", text: err.message || "Something went wrong." });
+      setStatus({ kind: "error", text: err.message || t("missionsPage.genericError") });
     } finally {
       setBusy(false);
     }
@@ -131,7 +136,7 @@ function MissionSwitcher({ startOpen = false }) {
       });
       setForm({ name: "", startDate: "", endDate: "" });
       setCreating(false);
-    }, "Mission created.");
+    }, "missionsPage.created");
   }
 
   // Delete confirmation dialog (same style as removing an
@@ -152,7 +157,7 @@ function MissionSwitcher({ startOpen = false }) {
 
   function handleDelete() {
     setConfirmingDelete(false);
-    run(() => deleteMission(mission.id), "Mission deleted.");
+    run(() => deleteMission(mission.id), "missionsPage.deleted");
   }
 
   return (
@@ -160,7 +165,7 @@ function MissionSwitcher({ startOpen = false }) {
       <div className="sb-mission-switcher-row">
         {missions.length > 0 && (
           <label className="sb-inventory-field">
-            <span>Viewing mission</span>
+            <span>{t("missionsPage.viewing")}</span>
             <select
               value={mission.id || ""}
               onChange={(event) => run(() => selectMission(event.target.value))}
@@ -169,7 +174,7 @@ function MissionSwitcher({ startOpen = false }) {
               {missions.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.name} ({item.startDate}
-                  {item.endDate ? ` to ${item.endDate}` : ""})
+                  {item.endDate ? ` ${t("missionsPage.to")} ${item.endDate}` : ""})
                 </option>
               ))}
             </select>
@@ -182,7 +187,7 @@ function MissionSwitcher({ startOpen = false }) {
           onClick={() => setCreating((open) => !open)}
           disabled={busy}
         >
-          <Plus size={16} /> New mission
+          <Plus size={16} /> {t("missionsPage.newMission")}
         </button>
 
         {mission.id && (
@@ -192,7 +197,7 @@ function MissionSwitcher({ startOpen = false }) {
             onClick={() => setConfirmingDelete(true)}
             disabled={busy}
           >
-            <Trash2 size={16} /> Delete
+            <Trash2 size={16} /> {t("missionsPage.delete")}
           </button>
         )}
       </div>
@@ -201,19 +206,19 @@ function MissionSwitcher({ startOpen = false }) {
         <form className="sb-inventory-divider" onSubmit={handleCreate}>
           <div className="sb-inventory-form sb-inventory-form-three">
             <label className="sb-inventory-field">
-              <span>Mission name *</span>
+              <span>{t("missionsPage.missionName")} *</span>
               <input
                 type="text"
                 value={form.name}
                 maxLength={80}
                 required
-                placeholder="e.g. Expedition 75"
+                placeholder={t("missionsPage.namePlaceholder")}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
               />
             </label>
 
             <label className="sb-inventory-field">
-              <span>Start date (GMT) *</span>
+              <span>{t("missionsPage.startDateGmt")} *</span>
               <input
                 type="date"
                 value={form.startDate}
@@ -223,7 +228,7 @@ function MissionSwitcher({ startOpen = false }) {
             </label>
 
             <label className="sb-inventory-field">
-              <span>End date (GMT)</span>
+              <span>{t("missionsPage.endDateGmt")}</span>
               <input
                 type="date"
                 value={form.endDate}
@@ -236,7 +241,7 @@ function MissionSwitcher({ startOpen = false }) {
           <div className="sb-inventory-form-actions sb-mission-add">
             <button type="submit" className="sb-inventory-submit sb-button-with-icon" disabled={busy}>
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
-              Create mission
+              {t("missionsPage.create")}
             </button>
           </div>
         </form>
@@ -259,11 +264,10 @@ function MissionSwitcher({ startOpen = false }) {
               <Trash2 size={22} />
             </span>
 
-            <h2 id="delete-mission-title">Delete mission?</h2>
+            <h2 id="delete-mission-title">{t("missionsPage.confirmTitle")}</h2>
 
             <p>
-              <strong>{mission.name}</strong> and its event schedule will be
-              permanently deleted for the whole crew. This can't be undone.
+              <strong>{mission.name}</strong> {t("missionsPage.confirmText")}
             </p>
 
             <div className="sb-modal-actions">
@@ -273,11 +277,11 @@ function MissionSwitcher({ startOpen = false }) {
                 onClick={() => setConfirmingDelete(false)}
                 autoFocus
               >
-                Cancel
+                {t("missionsPage.cancel")}
               </button>
 
               <button type="button" className="sb-modal-danger" onClick={handleDelete}>
-                Delete
+                {t("missionsPage.delete")}
               </button>
             </div>
           </div>
@@ -298,6 +302,7 @@ export default function Missions(props) {
 
 
 function MissionsPage({ user }) {
+  const { t } = useTranslation();
   const {
     mission,
     eventTypes,
@@ -426,10 +431,10 @@ function MissionsPage({ user }) {
     try {
       await savePlan(plan);
       setPlanDraft(null);
-      setPlanStatus({ kind: "ok", text: "Saved for the whole crew." });
+      setPlanStatus({ kind: "ok", key: "missionsPage.planSaved" });
     } catch (err) {
       console.error("Save mission plan error:", err);
-      setPlanStatus({ kind: "error", text: err.message || "Unable to save the mission plan." });
+      setPlanStatus({ kind: "error", text: err.message || t("missionsPage.planError") });
     } finally {
       setSavingPlan(false);
     }
@@ -445,7 +450,7 @@ function MissionsPage({ user }) {
     setEventStatus(null);
 
     if (!eventForm.date) {
-      setEventStatus({ kind: "error", text: "Choose a date for the event." });
+      setEventStatus({ kind: "error", key: "missionsPage.dateRequired" });
       return;
     }
 
@@ -460,10 +465,10 @@ function MissionsPage({ user }) {
       });
 
       setEventForm({ ...EMPTY_EVENT, type: eventForm.type });
-      setEventStatus({ kind: "ok", text: "Added to the timeline." });
+      setEventStatus({ kind: "ok", key: "missionsPage.eventAdded" });
     } catch (err) {
       console.error("Add mission event error:", err);
-      setEventStatus({ kind: "error", text: err.message || "Unable to add the event." });
+      setEventStatus({ kind: "error", text: err.message || t("missionsPage.eventAddError") });
     } finally {
       setSavingEvent(false);
     }
@@ -477,7 +482,7 @@ function MissionsPage({ user }) {
       await removeEvent(id);
     } catch (err) {
       console.error("Remove mission event error:", err);
-      setEventStatus({ kind: "error", text: err.message || "Unable to remove the event." });
+      setEventStatus({ kind: "error", text: err.message || t("missionsPage.eventRemoveError") });
     } finally {
       setRemovingId(null);
     }
@@ -492,7 +497,7 @@ function MissionsPage({ user }) {
     return (
       <div className="sb-inventory-page">
         <p className="sb-inventory-hint sb-button-with-icon">
-          <Loader2 size={16} className="animate-spin" /> Loading mission...
+          <Loader2 size={16} className="animate-spin" /> {t("missionsPage.loading")}
         </p>
       </div>
     );
@@ -504,9 +509,9 @@ function MissionsPage({ user }) {
       <div className="sb-inventory-page">
         <header className="sb-inventory-header">
           <div>
-            <p className="sb-inventory-eyebrow">MISSION</p>
-            <h1>Missions</h1>
-            <p className="sb-inventory-subtitle">Create a mission to start the clock.</p>
+            <p className="sb-inventory-eyebrow">{t("missionsPage.eyebrow")}</p>
+            <h1>{t("missionsPage.title")}</h1>
+            <p className="sb-inventory-subtitle">{t("missionsPage.createPrompt")}</p>
           </div>
 
           <MissionClock />
@@ -514,7 +519,7 @@ function MissionsPage({ user }) {
 
         {loadError && (
           <p role="alert" className="sb-inventory-message sb-inventory-error">
-            Could not load missions: {loadError}
+            {t("missionsPage.loadError", { error: loadError })}
           </p>
         )}
 
@@ -530,12 +535,12 @@ function MissionsPage({ user }) {
 
       <header className="sb-inventory-header">
         <div>
-          <p className="sb-inventory-eyebrow">MISSION</p>
+          <p className="sb-inventory-eyebrow">{t("missionsPage.eyebrow")}</p>
           <h1>{plan.name}</h1>
           <p className="sb-inventory-subtitle">
             {plan.startDate}
-            {plan.endDate ? ` to ${plan.endDate}` : ""} (GMT)
-            {planDraft && <span className="sb-unsaved-tag">Unsaved</span>}
+            {plan.endDate ? ` ${t("missionsPage.to")} ${plan.endDate}` : ""} (UTC)
+            {planDraft && <span className="sb-unsaved-tag">{t("missionsPage.unsaved")}</span>}
           </p>
         </div>
 
@@ -549,7 +554,7 @@ function MissionsPage({ user }) {
 
       {loadError && (
         <p role="alert" className="sb-inventory-message sb-inventory-error">
-          Could not load missions: {loadError}
+          {t("missionsPage.loadError", { error: loadError })}
         </p>
       )}
 
@@ -566,15 +571,15 @@ function MissionsPage({ user }) {
             <Rocket />
           </span>
           <div>
-            <small>{startsIn > 0 ? "MISSION STARTS IN" : "MISSION DAY"}</small>
+            <small>{startsIn > 0 ? t("missionClock.startsIn") : t("missionClock.missionDay")}</small>
             <strong>
               {startsIn > 0 ? (
                 <>
-                  {startsIn} <em>days</em>
+                  {startsIn} <em>{t("missionsPage.days", { count: startsIn })}</em>
                 </>
               ) : (
                 <>
-                  {today ?? "—"} {totalDays ? <em>of {totalDays}</em> : null}
+                  {today ?? "—"} {totalDays ? <em>{t("missionsPage.of", { total: totalDays })}</em> : null}
                 </>
               )}
             </strong>
@@ -586,7 +591,7 @@ function MissionsPage({ user }) {
             <CalendarClock />
           </span>
           <div>
-            <small>DAYS REMAINING</small>
+            <small>{t("missionsPage.daysRemaining")}</small>
             <strong>{daysLeft ?? "—"}</strong>
           </div>
         </div>
@@ -596,9 +601,9 @@ function MissionsPage({ user }) {
             <Package />
           </span>
           <div>
-            <small>FOOD ON HAND</small>
+            <small>{t("missionsPage.foodOnHand")}</small>
             <strong>
-              {foodDays ?? "—"} <em>days</em>
+              {foodDays ?? "—"} <em>{t("missionsPage.days", { count: foodDays ?? 0 })}</em>
             </strong>
           </div>
         </div>
@@ -608,16 +613,17 @@ function MissionsPage({ user }) {
             <CalendarClock />
           </span>
           <div>
-            <small>NEXT RESUPPLY</small>
+            <small>{t("missionsPage.nextResupply")}</small>
             <strong>
-              {daysToResupply ?? "—"} {daysToResupply !== null && <em>days</em>}
+              {daysToResupply ?? "—"}{" "}
+              {daysToResupply !== null && <em>{t("missionsPage.days", { count: daysToResupply })}</em>}
             </strong>
           </div>
         </div>
       </div>
 
       {percent !== null && (
-        <div className="sb-mission-progress" aria-label={`${percent}% of mission complete`}>
+        <div className="sb-mission-progress" aria-label={t("missionsPage.progress", { percent })}>
           <i style={{ width: `${percent}%` }} />
           {events.map((event) => {
             const at = Date.parse(event.date);
@@ -630,7 +636,7 @@ function MissionsPage({ user }) {
                 key={event.id}
                 className="sb-mission-marker"
                 style={{ left: `${position}%`, "--event": EVENT_COLORS[event.type] }}
-                title={`${event.title} · GMT ${formatGmt(new Date(at), { seconds: false })}`}
+                title={`${event.title} · UTC ${formatGmt(new Date(at), { seconds: false })}`}
               />
             );
           })}
@@ -639,8 +645,8 @@ function MissionsPage({ user }) {
 
       {shortfall > 0 && (
         <p className="sb-inline-warning sb-mission-warning">
-          <AlertTriangle size={14} aria-hidden="true" /> Food on hand runs out{" "}
-          {shortfall} day{shortfall === 1 ? "" : "s"} before {nextResupply.title}.
+          <AlertTriangle size={14} aria-hidden="true" />{" "}
+          {t("missionsPage.shortfall", { count: shortfall, event: nextResupply.title })}
         </p>
       )}
 
@@ -652,8 +658,8 @@ function MissionsPage({ user }) {
         <section className="sb-inventory-card">
           <div className="sb-inventory-section-heading">
             <div>
-              <h2>Mission Plan</h2>
-              <p>Name and duration (GMT).</p>
+              <h2>{t("missionsPage.planTitle")}</h2>
+              <p>{t("missionsPage.planHelp")}</p>
             </div>
 
             <Rocket color="#b7a0ff" size={22} aria-hidden="true" />
@@ -661,7 +667,7 @@ function MissionsPage({ user }) {
 
           <div className="sb-inventory-form">
             <label className="sb-inventory-field sb-mission-wide">
-              <span>Mission name</span>
+              <span>{t("missionsPage.missionName")}</span>
               <input
                 type="text"
                 value={plan.name}
@@ -671,7 +677,7 @@ function MissionsPage({ user }) {
             </label>
 
             <label className="sb-inventory-field">
-              <span>Start date</span>
+              <span>{t("missionsPage.startDate")}</span>
               <input
                 type="date"
                 value={plan.startDate || ""}
@@ -680,7 +686,7 @@ function MissionsPage({ user }) {
             </label>
 
             <label className="sb-inventory-field">
-              <span>End date</span>
+              <span>{t("missionsPage.endDate")}</span>
               <input
                 type="date"
                 value={plan.endDate || ""}
@@ -698,7 +704,7 @@ function MissionsPage({ user }) {
               disabled={savingPlan || !planDraft}
             >
               {savingPlan ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-              {savingPlan ? "Saving..." : "Save plan"}
+              {savingPlan ? t("missionsPage.saving") : t("missionsPage.savePlan")}
             </button>
 
             {planDraft && (
@@ -708,13 +714,13 @@ function MissionsPage({ user }) {
                 onClick={() => setPlanDraft(null)}
                 disabled={savingPlan}
               >
-                Discard changes
+                {t("missionsPage.discard")}
               </button>
             )}
           </div>
 
           {planDraft && !planStatus && (
-            <p className="sb-inventory-hint">Previewing. Click Save plan to keep it.</p>
+            <p className="sb-inventory-hint">{t("missionsPage.previewing")}</p>
           )}
 
           <StatusLine status={planStatus} />
@@ -726,8 +732,8 @@ function MissionsPage({ user }) {
         <section className="sb-inventory-card">
           <div className="sb-inventory-section-heading">
             <div>
-              <h2>Event Schedule</h2>
-              <p>Add events any time. Times are GMT.</p>
+              <h2>{t("missionsPage.scheduleTitle")}</h2>
+              <p>{t("missionsPage.scheduleHelp")}</p>
             </div>
 
             <CalendarPlus color="#b7a0ff" size={22} aria-hidden="true" />
@@ -736,32 +742,32 @@ function MissionsPage({ user }) {
           <form onSubmit={handleAddEvent}>
             <div className="sb-inventory-form">
               <label className="sb-inventory-field">
-                <span>Type</span>
+                <span>{t("missionsPage.type")}</span>
                 <select
                   value={eventForm.type}
                   onChange={(event) => setEventForm({ ...eventForm, type: event.target.value })}
                 >
                   {(eventTypes.length ? eventTypes : Object.keys(EVENT_COLORS)).map((type) => (
                     <option key={type} value={type}>
-                      {type}
+                      {t(`missionsPage.eventTypes.${type}`, { defaultValue: type })}
                     </option>
                   ))}
                 </select>
               </label>
 
               <label className="sb-inventory-field">
-                <span>Title</span>
+                <span>{t("missionsPage.eventTitle")}</span>
                 <input
                   type="text"
                   value={eventForm.title}
                   maxLength={100}
-                  placeholder="e.g. Cargo Dragon CRS-35"
+                  placeholder={t("missionsPage.eventTitlePlaceholder")}
                   onChange={(event) => setEventForm({ ...eventForm, title: event.target.value })}
                 />
               </label>
 
               <label className="sb-inventory-field">
-                <span>Date</span>
+                <span>{t("missionsPage.date")}</span>
                 <input
                   type="date"
                   value={eventForm.date}
@@ -770,7 +776,7 @@ function MissionsPage({ user }) {
               </label>
 
               <label className="sb-inventory-field">
-                <span>Time (GMT)</span>
+                <span>{t("missionsPage.timeGmt")}</span>
                 <input
                   type="time"
                   value={eventForm.time}
@@ -779,12 +785,12 @@ function MissionsPage({ user }) {
               </label>
 
               <label className="sb-inventory-field sb-mission-wide">
-                <span>Notes</span>
+                <span>{t("missionsPage.notes")}</span>
                 <input
                   type="text"
                   value={eventForm.notes}
                   maxLength={500}
-                  placeholder="Optional"
+                  placeholder={t("missionsPage.optional")}
                   onChange={(event) => setEventForm({ ...eventForm, notes: event.target.value })}
                 />
               </label>
@@ -797,7 +803,7 @@ function MissionsPage({ user }) {
                 disabled={savingEvent}
               >
                 {savingEvent ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
-                {savingEvent ? "Adding..." : "Add event"}
+                {savingEvent ? t("missionsPage.adding") : t("missionsPage.addEvent")}
               </button>
             </div>
 
@@ -812,12 +818,12 @@ function MissionsPage({ user }) {
       <section className="sb-inventory-card">
         <div className="sb-inventory-section-heading">
           <div>
-            <h2>Timeline</h2>
+            <h2>{t("missionsPage.timeline")}</h2>
           </div>
         </div>
 
         {events.length === 0 ? (
-          <p className="sb-inventory-hint">No events scheduled.</p>
+          <p className="sb-inventory-hint">{t("missionsPage.noEvents")}</p>
         ) : (
           <ol className="sb-mission-timeline">
             {events.map((event) => {
@@ -836,14 +842,15 @@ function MissionsPage({ user }) {
                     <div>
                       <strong>{event.title}</strong>
                       <small>
-                        {event.type} · GMT {formatGmt(new Date(at), { seconds: false })}
-                        {" "}· Day {missionDay(new Date(at), plan.startDate)}
+                        {t(`missionsPage.eventTypes.${event.type}`, { defaultValue: event.type })} · UTC{" "}
+                        {formatGmt(new Date(at), { seconds: false })} ·{" "}
+                        {t("missionsPage.day", { day: missionDay(new Date(at), plan.startDate) })}
                       </small>
                       {event.notes && <p>{event.notes}</p>}
                     </div>
 
                     <span className="sb-mission-countdown">
-                      {past ? "Done" : `T−${formatCountdown(at - now)}`}
+                      {past ? t("missionsPage.done") : `T−${formatCountdown(at - now)}`}
                     </span>
 
                     <button
@@ -851,7 +858,7 @@ function MissionsPage({ user }) {
                       className="sb-inventory-remove"
                       onClick={() => handleRemoveEvent(event.id)}
                       disabled={removingId === event.id}
-                      aria-label={`Remove ${event.title}`}
+                      aria-label={t("missionsPage.remove", { name: event.title })}
                     >
                       {removingId === event.id ? (
                         <Loader2 size={15} className="animate-spin" />
